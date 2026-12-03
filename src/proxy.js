@@ -1,19 +1,32 @@
-import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
+import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { getSessionCookie } from "better-auth/cookies";
+
+function toSignIn(request) {
+    return NextResponse.redirect(new URL("/auth/signin", request.url));
+}
 
 export async function proxy(request) {
-    const session = await auth.api.getSession({
-        headers: await headers()
-    })
-
-    if (!session) {
-        return NextResponse.redirect(new URL("/signin", request.url));
+   
+    if (!getSessionCookie(request)) {
+        return toSignIn(request);
     }
 
-    return NextResponse.next();
+    try {
+        const session = await auth.api.getSession({
+            headers: request.headers,
+        });
+
+        if (!session) {
+            return toSignIn(request);
+        }
+    } catch {
+        return toSignIn(request);
+    }
+
+        return NextResponse.next();
 }
 
 export const config = {
-    matcher: [], // Specify the routes the middleware applies to
+       matcher: ["/create", "/manage", "/joined"],
 };

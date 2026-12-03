@@ -47,10 +47,10 @@ const EventCard = ({ event }) => {
     const eventId = event._id || event.id;
 
     return (
-        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/[0.045] hover:shadow-xl hover:shadow-emerald-950/30">
+        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/4.5 hover:shadow-xl hover:shadow-emerald-950/30">
 
             {/* Event Thumbnail */}
-            <div className="relative aspect-[16/10] overflow-hidden bg-emerald-950/40">
+            <div className="relative aspect-16/10 overflow-hidden bg-emerald-950/40">
 
                 {hasImage ? (
                     <Image
@@ -61,7 +61,7 @@ const EventCard = ({ event }) => {
                         className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                 ) : (
-                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-emerald-500/20 to-teal-500/10">
+                    <div className="flex h-full items-center justify-center bg-linear-to-br from-emerald-500/20 to-teal-500/10">
                         <CalendarDays
                             size={46}
                             className="text-emerald-300"
@@ -70,7 +70,7 @@ const EventCard = ({ event }) => {
                 )}
 
                 {/* Image Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/10" />
 
                 {/* Date Badge */}
                 {date && (
@@ -130,14 +130,16 @@ const EventCard = ({ event }) => {
                         </div>
                     )}
 
-                    {event.volunteersNeeded && (
+                    {/* The create form posts `needVolunteers`; accept the old alias too */}
+                    {(event.needVolunteers ?? event.volunteersNeeded) && (
                         <div className="flex items-center gap-2.5 text-sm text-gray-400">
                             <Users
                                 size={16}
                                 className="shrink-0 text-emerald-400"
                             />
                             <span>
-                                {event.volunteersNeeded} Volunteers Needed
+                                {event.needVolunteers ?? event.volunteersNeeded}{" "}
+                                Volunteers Needed
                             </span>
                         </div>
                     )}

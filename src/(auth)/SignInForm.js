@@ -8,6 +8,15 @@ import { authClient } from "@/lib/auth-clients";
 const inputClasses =
   "w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:border-gray-700 dark:text-gray-100";
 
+// Where to go after sign-in: `?next=/path` (validated) or home.
+// window.location is read client-side inside handlers/effects on purpose —
+// useSearchParams() would require a Suspense boundary under Cache Components.
+function safeNext() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  // Require a same-site path: blocks "//evil.com" and absolute URLs.
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+}
+
 export default function SignInForm({ registered = false }) {
   const router = useRouter();
   const [error, setError] = useState(null);
@@ -15,10 +24,10 @@ export default function SignInForm({ registered = false }) {
 
   const { data: session } = authClient.useSession();
 
-  // Already signed in? Send them home.
+  // Already signed in? Continue to the page they wanted (or home).
   useEffect(() => {
     if (session) {
-      router.replace("/");
+      router.replace(safeNext());
     }
   }, [session, router]);
 
@@ -55,7 +64,7 @@ export default function SignInForm({ registered = false }) {
     }
 
     form.reset();
-    router.push("/");
+    router.push(safeNext());
   }
 
   return (
