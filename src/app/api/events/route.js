@@ -7,7 +7,9 @@ import { getDb } from "@/lib/db";
 // Date objects instead, swap `$gte: today` for `$gte: new Date()` — one line.
 export async function GET() {
   try {
-    const db = getDb();
+    // The Express server (POST /event) writes into the `social-events`
+    // database explicitly — read the same one or events won't show up here.
+    const db = getDb("social-events");
     const today = new Date().toISOString().slice(0, 10);
 
     const events = await db

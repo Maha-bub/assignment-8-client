@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import UserMenu from "@/auth/UserMenu";
+import UserMenu from "@/(auth)/UserMenu";
 
 const NAV_LINKS = [
   { href: "/events", label: "Upcoming Events" },

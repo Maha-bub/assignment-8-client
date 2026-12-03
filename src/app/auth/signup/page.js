@@ -1,4 +1,4 @@
-import SignUpForm from "@/auth/SignUpForm";
+import SignUpForm from "@/(auth)/SignUpForm";
 
 export const metadata = {
   title: "Sign up",

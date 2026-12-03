@@ -1,4 +1,4 @@
-import SignInForm from "@/auth/SignInForm";
+import SignInForm from "@/(auth)/SignInForm";
 
 // This page reads searchParams (runtime data) — allow it to block for a
 // full server render instead of requiring a prerenderable static shell.

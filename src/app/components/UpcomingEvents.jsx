@@ -22,7 +22,7 @@ const UpcomingEvents = () => {
     useEffect(() => {
         let cancelled = false;
 
-        fetch("/api/events")
+        fetch("http://localhost:5000/event")
             .then(async (res) => {
                 if (!res.ok) throw new Error(`Request failed: ${res.status}`);
                 const data = await res.json();

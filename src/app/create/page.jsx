@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
     CalendarPlus,
+    CalendarDays,
+    Clock,
     Image as ImageIcon,
     MapPin,
     Users,
@@ -12,8 +14,6 @@ import {
     FileText,
     Loader2,
 } from "lucide-react";
-
-
 
 const initialErrors = {};
 
@@ -26,6 +26,9 @@ const categories = [
     "Social Work",
     "Other",
 ];
+
+// Date-only UTC string — same boundary GET /api/events uses for its $gte filter
+const today = new Date().toISOString().slice(0, 10);
 
 export default function CreateEventForm() {
     const router = useRouter();
@@ -44,21 +47,27 @@ export default function CreateEventForm() {
             newErrors.title = "Title must be at least 5 characters";
         }
 
-        if (!data.imageLink.trim()) {
-            newErrors.imageLink = "Image link is required";
+        if (!data.image.trim()) {
+            newErrors.image = "Image link is required";
         } else {
             try {
-                const url = new URL(data.imageLink);
+                const url = new URL(data.image);
                 if (!["http:", "https:"].includes(url.protocol)) {
-                    newErrors.imageLink = "Enter a valid image URL";
+                    newErrors.image = "Enter a valid image URL";
                 }
             } catch {
-                newErrors.imageLink = "Enter a valid image URL";
+                newErrors.image = "Enter a valid image URL";
             }
         }
 
-        if (!data.eventCategory) {
-            newErrors.eventCategory = "Please select a category";
+        if (!data.category) {
+            newErrors.category = "Please select a category";
+        }
+
+        if (!data.date) {
+            newErrors.date = "Event date is required";
+        } else if (data.date < today) {
+            newErrors.date = "Date cannot be in the past";
         }
 
         if (!data.location.trim()) {
@@ -83,12 +92,15 @@ export default function CreateEventForm() {
     const handleSubmit = async (event) => {
         event.preventDefault();
 
+        // Capture before any await — e.currentTarget is null once the handler yields
+        const form = event.currentTarget;
+
         setErrors({});
         setSuccess("");
         setServerError("");
 
         // Collect all form entries
-        const formData = new FormData(event.currentTarget);
+        const formData = new FormData(form);
 
         const eventData = Object.fromEntries(formData.entries());
 
@@ -104,7 +116,7 @@ export default function CreateEventForm() {
         const payload = {
             ...eventData,
             title: eventData.title.trim(),
-            imageLink: eventData.imageLink.trim(),
+            image: eventData.image.trim(),
             location: eventData.location.trim(),
             description: eventData.description.trim(),
             needVolunteers: Number(eventData.needVolunteers),
@@ -113,7 +125,7 @@ export default function CreateEventForm() {
         try {
             setLoading(true);
 
-            const response = await fetch("/api/events", {
+            const response = await fetch("http://localhost:5000/event", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -121,22 +133,16 @@ export default function CreateEventForm() {
                 body: JSON.stringify(payload),
             });
 
-            const result = await response.json();
+            // Read the body exactly once (a second .json() throws "already been read")
+            const result = await response.json().catch(() => ({}));
 
             if (!response.ok) {
                 throw new Error(result.message || "Failed to create event");
             }
 
-            // Success toast
-            toast.success("Event created successfully!");
-
-            // Reset form
-            event.currentTarget.reset();
-
-            // Redirect to upcoming events
-            router.push("/events");
-          
-
+            // Reset form and go to the home page, where Upcoming Events lives
+            form.reset();
+            router.push("/");
         } catch (error) {
             setServerError(error.message || "Something went wrong");
         } finally {
@@ -200,14 +206,14 @@ export default function CreateEventForm() {
 
                             <input
                                 type="url"
-                                name="imageLink"
+                                name="image"
                                 placeholder="https://example.com/event-image.jpg"
-                                className={inputClass("imageLink")}
+                                className={inputClass("image")}
                             />
 
-                            {errors.imageLink && (
+                            {errors.image && (
                                 <p className="mt-1 text-xs text-red-400">
-                                    {errors.imageLink}
+                                    {errors.image}
                                 </p>
                             )}
                         </div>
@@ -222,9 +228,9 @@ export default function CreateEventForm() {
                                 </label>
 
                                 <select
-                                    name="eventCategory"
+                                    name="category"
                                     defaultValue=""
-                                    className={inputClass("eventCategory")}
+                                    className={inputClass("category")}
                                 >
                                     <option value="" disabled>
                                         Select category
@@ -237,9 +243,9 @@ export default function CreateEventForm() {
                                     ))}
                                 </select>
 
-                                {errors.eventCategory && (
+                                {errors.category && (
                                     <p className="mt-1 text-xs text-red-400">
-                                        {errors.eventCategory}
+                                        {errors.category}
                                     </p>
                                 )}
                             </div>
@@ -264,6 +270,44 @@ export default function CreateEventForm() {
                                         {errors.needVolunteers}
                                     </p>
                                 )}
+                            </div>
+                        </div>
+
+                        {/* Date & Time */}
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <div>
+                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                                    <CalendarDays size={16} className="text-emerald-400" />
+                                    Event Date <span className="text-red-400">*</span>
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="date"
+                                    min={today}
+                                    style={{ colorScheme: "dark" }}
+                                    className={inputClass("date")}
+                                />
+
+                                {errors.date && (
+                                    <p className="mt-1 text-xs text-red-400">
+                                        {errors.date}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                                    <Clock size={16} className="text-emerald-400" />
+                                    Event Time
+                                </label>
+
+                                <input
+                                    type="time"
+                                    name="time"
+                                    style={{ colorScheme: "dark" }}
+                                    className={inputClass("time")}
+                                />
                             </div>
                         </div>
 

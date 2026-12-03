@@ -18,7 +18,7 @@ import Image from "next/image";
 
 const USER_MENU_LINKS = [
   {
-    href: "/events/create",
+    href: "/create",
     label: "Create Event",
     icon: PlusCircle,
   },
