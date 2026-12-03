@@ -7,12 +7,13 @@ import { usePathname } from "next/navigation";
 import UserMenu from "@/auth/UserMenu";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/events", label: "Events" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact" },
+  { href: "/events", label: "Upcoming Events" },
+  { href: "/add-events", label: "Create Event" },
+  
+  { href: "/manage", label: "Manage Events" },
+  { href: "/joined", label: "Joined Event" },
+  
 ];
-
 function Logo() {
   return (
     <Link
@@ -60,8 +61,8 @@ function NavLinks({ onNavigate, className = "" }) {
             onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={`rounded-lg px-3 py-2 text-sm font-medium transition ${isActive
-                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
-                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
               }`}
           >
             {link.label}
