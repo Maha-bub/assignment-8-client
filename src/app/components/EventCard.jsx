@@ -1,102 +1,167 @@
+
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, MapPin } from "lucide-react";
+import {
+    ArrowRight,
+    CalendarDays,
+    Clock,
+    MapPin,
+    Users,
+} from "lucide-react";
 
-// "YYYY-MM-DD" -> local Date; tolerates full ISO strings too.
 function parseDate(value) {
     if (!value) return null;
+
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
-    const parsed = new Date(dateOnly ? `${value}T00:00:00` : value);
+    const parsed = new Date(
+        dateOnly ? `${value}T00:00:00` : value
+    );
+
     return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 const EventCard = ({ event }) => {
     const date = parseDate(event.date);
-    const month = date ? date.toLocaleDateString("en", { month: "short" }) : "";
+
+    const month = date
+        ? date.toLocaleDateString("en", { month: "short" })
+        : "";
+
     const day = date ? String(date.getDate()) : "";
+
     const fullDate = date
         ? date.toLocaleDateString("en", {
-              weekday: "short",
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-          })
-        : event.date;
-    // next/image only accepts protocols listed in remotePatterns (https).
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+        })
+        : event.date || "Date TBA";
+
     const hasImage = /^https:\/\//.test(event.image || "");
-    const category = event.category || "Event";
+
+    const category = event.category || "Community Event";
     const location = event.location || "Location TBA";
 
+    // Adjust according to your actual database field.
+    const eventId = event._id || event.id;
+
     return (
-        <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:shadow-xl hover:shadow-emerald-950/30">
-            {/* Image / fallback */}
-            <div className="relative aspect-[16/10] overflow-hidden">
+        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/[0.045] hover:shadow-xl hover:shadow-emerald-950/30">
+
+            {/* Event Thumbnail */}
+            <div className="relative aspect-[16/10] overflow-hidden bg-emerald-950/40">
+
                 {hasImage ? (
                     <Image
                         src={event.image}
-                        alt={event.title || "Event image"}
+                        alt={event.title || "Event thumbnail"}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                 ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-500/20 to-teal-500/10">
-                        <CalendarDays size={42} className="text-emerald-300" />
+                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-emerald-500/20 to-teal-500/10">
+                        <CalendarDays
+                            size={46}
+                            className="text-emerald-300"
+                        />
                     </div>
                 )}
 
-                {/* Date badge */}
+                {/* Image Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
+
+                {/* Date Badge */}
                 {date && (
-                    <div className="absolute left-4 top-4 rounded-xl border border-white/15 bg-black/55 px-3 py-1.5 text-center backdrop-blur-md">
-                        <span className="block text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                    <div className="absolute left-4 top-4 flex min-w-14 flex-col items-center rounded-xl border border-white/20 bg-black/55 px-3 py-2 text-center backdrop-blur-md">
+                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
                             {month}
                         </span>
-                        <span className="block text-lg font-bold leading-tight text-white">
+
+                        <span className="text-2xl font-bold leading-tight text-white">
                             {day}
                         </span>
                     </div>
                 )}
 
-                {/* Category chip */}
-                <div className="absolute right-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-xs font-medium text-gray-200 backdrop-blur-md">
+                {/* Category */}
+                <div className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
                     {category}
                 </div>
             </div>
 
-            {/* Content */}
-            <div className="flex flex-1 flex-col p-6">
-                <h3 className="text-lg font-semibold leading-snug text-white transition-colors group-hover:text-emerald-300">
-                    {event.title || "Untitled event"}
+            {/* Event Content */}
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
+
+                {/* Title */}
+                <h3 className="line-clamp-2 text-lg font-bold leading-snug text-white transition-colors group-hover:text-emerald-300">
+                    {event.title || "Untitled Event"}
                 </h3>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
-                    <span className="flex items-center gap-1.5">
-                        <MapPin size={13} className="shrink-0 text-emerald-400" />
-                        {location}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                        <CalendarDays size={13} className="shrink-0 text-emerald-400" />
-                        {fullDate}
-                    </span>
-                    {event.time && (
-                        <span className="flex items-center gap-1.5">
-                            <Clock size={13} className="shrink-0 text-emerald-400" />
-                            {event.time}
+                {/* Event Information */}
+                <div className="mt-4 space-y-3">
+
+                    <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                        <MapPin
+                            size={16}
+                            className="shrink-0 text-emerald-400"
+                        />
+                        <span className="line-clamp-1">
+                            {location}
                         </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                        <CalendarDays
+                            size={16}
+                            className="shrink-0 text-emerald-400"
+                        />
+                        <span>{fullDate}</span>
+                    </div>
+
+                    {event.time && (
+                        <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                            <Clock
+                                size={16}
+                                className="shrink-0 text-emerald-400"
+                            />
+                            <span>{event.time}</span>
+                        </div>
+                    )}
+
+                    {event.volunteersNeeded && (
+                        <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                            <Users
+                                size={16}
+                                className="shrink-0 text-emerald-400"
+                            />
+                            <span>
+                                {event.volunteersNeeded} Volunteers Needed
+                            </span>
+                        </div>
                     )}
                 </div>
 
-                <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-gray-400">
-                    {event.description || "No description provided."}
+                {/* Description */}
+                <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-gray-400">
+                    {event.description || "Join this initiative and become part of a positive change in your community."}
                 </p>
 
-                <Link
-                    href="/events"
-                    className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 transition-all group-hover:gap-3 group-hover:text-emerald-300"
-                >
-                    View Details
-                    <ArrowRight size={16} />
-                </Link>
+                {/* Footer */}
+                <div className="mt-5 border-t border-white/10 pt-4">
+                    <Link
+                        href={eventId ? `/events/${eventId}` : "/events"}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-400 transition-all duration-300 hover:bg-emerald-500 hover:text-white"
+                    >
+                        View Event
+                        <ArrowRight
+                            size={17}
+                            className="transition-transform group-hover:translate-x-1"
+                        />
+                    </Link>
+                </div>
+
             </div>
         </article>
     );

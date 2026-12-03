@@ -8,7 +8,7 @@ import UserMenu from "@/auth/UserMenu";
 
 const NAV_LINKS = [
   { href: "/events", label: "Upcoming Events" },
-  { href: "/add-events", label: "Create Event" },
+  { href: "/create", label: "Create Event" },
   
   { href: "/manage", label: "Manage Events" },
   { href: "/joined", label: "Joined Event" },
