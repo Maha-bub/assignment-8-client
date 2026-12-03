@@ -80,7 +80,7 @@ const HeroBanner = () => {
 
                         <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                             Make a Difference,
-                            <span className="mt-2 block bg-gradient-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
+                            <span className="mt-2 block bg-linear-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
                                 Create an Impact.
                             </span>
                         </h1>
@@ -116,7 +116,7 @@ const HeroBanner = () => {
                                 color="primary"
                                 size="lg"
                                 radius="full"
-                                className="bg-gradient-to-r from-emerald-500 to-teal-600 px-7 font-semibold text-white shadow-lg shadow-emerald-500/20"
+                                className="bg-linear-to-r from-emerald-500 to-teal-600 px-7 font-semibold text-white shadow-lg shadow-emerald-500/20"
                                 endContent={<ArrowRight size={18} />}
                             >
                                 Explore Events
@@ -162,19 +162,19 @@ const HeroBanner = () => {
                     <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
 
                         {/* Image Background */}
-                        <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-emerald-400/20 to-teal-500/10 blur-2xl" />
+                        <div className="absolute -inset-4 rounded-[2rem] bg-linear-to-br from-emerald-400/20 to-teal-500/10 blur-2xl" />
 
                         <div className="relative aspect-[4/4.2] overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/30">
                             <Image
                                 src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTI_6ig3OSv9ezr3XX-jJivr4RQeX9HpTAEPzFwFqz6Q1XseSwfNAa1VQc&s=10"
                                 alt="Volunteers working together for social development"
                                 fill
-                                priority
+                                preload
                                sizes="(max-width: 600px) 100vw, 50vw"
                                 className="object-cover"
                             />
 
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#071a16]/70 via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-linear-to-t from-[#071a16]/70 via-transparent to-transparent" />
 
                             {/* Image Caption */}
                             <div className="absolute bottom-7 left-6 right-6">
@@ -192,7 +192,7 @@ const HeroBanner = () => {
                         </div>
 
                         {/* Floating Glass Card - Bottom Right */}
-                        <div className="absolute -bottom-7 -right-3 z-20 max-w-60 rounded-2xl border border-white/20 bg-white/10 p-4 shadow-xl backdrop-blur-xl sm:-right-8 sm:max-w-[270px]">
+                        <div className="absolute -bottom-7 -right-3 z-20 max-w-60 rounded-2xl border border-white/20 bg-white/10 p-4 shadow-xl backdrop-blur-xl sm:-right-8 sm:max-w-67.5">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
                                     <Heart size={23} fill="currentColor" />

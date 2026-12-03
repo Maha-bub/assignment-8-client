@@ -92,7 +92,7 @@ const Footer = () => {
                         href="/volunteer"
                         size="lg"
                         radius="full"
-                        className="w-fit bg-gradient-to-r from-emerald-500 to-teal-600 px-7 font-semibold text-white shadow-lg shadow-emerald-500/20"
+                        className="w-fit bg-linear-to-r from-emerald-500 to-teal-600 px-7 font-semibold text-white shadow-lg shadow-emerald-500/20"
                         endContent={<ArrowRight size={18} />}
                     >
                         Join Our Community
@@ -109,7 +109,7 @@ const Footer = () => {
                             href="/"
                             className="inline-flex items-center gap-3 text-white"
                         >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
                                 <Heart size={25} fill="currentColor" />
                             </div>
 
@@ -121,7 +121,7 @@ const Footer = () => {
                         <p className="max-w-xs text-sm leading-7 text-gray-400">
                             Connecting people through meaningful events,
                             volunteer opportunities, and community initiatives.
-                            Together, let's create a positive impact on society.
+                            Together, let&apos;s create a positive impact on society.
                         </p>
 
                         {/* Social Links */}

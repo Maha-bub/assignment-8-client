@@ -5,7 +5,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  UserRound,
   PlusCircle,
   CalendarDays,
   Users,
@@ -76,7 +75,7 @@ export default function UserMenu() {
 
         <Link
           href="/auth/signin"
-          className="rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition hover:-translate-y-0.5 hover:shadow-lg"
+          className="rounded-full bg-linear-to-r from-emerald-500 to-teal-600 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition hover:-translate-y-0.5 hover:shadow-lg"
         >
           Login
         </Link>
@@ -121,13 +120,15 @@ export default function UserMenu() {
       >
         {/* Avatar */}
         {user.image ? (
-          <img
+          <Image
             src={user.image}
             alt={displayName}
+            width={36}
+            height={36}
             className="h-9 w-9 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-bold text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-emerald-500 to-teal-600 text-xs font-bold text-white">
             {initialsOf(user)}
           </span>
         )}

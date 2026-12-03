@@ -21,7 +21,7 @@ function Logo() {
       className="flex shrink-0 items-center gap-2.5 text-gray-900 dark:text-white"
       aria-label="Social Development Events Platform Home"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20">
         <svg
           viewBox="0 0 24 24"
           fill="none"

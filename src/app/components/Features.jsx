@@ -1,6 +1,5 @@
 
 import Link from "next/link";
-import { Button } from "@heroui/react";
 import {
     ArrowRight,
     CalendarDays,
@@ -84,7 +83,7 @@ const Features = () => {
 
                     <h2 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
                         Everything You Need to
-                        <span className="mt-2 block bg-gradient-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
+                        <span className="mt-2 block bg-linear-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
                             Make a Difference
                         </span>
                     </h2>
@@ -105,7 +104,7 @@ const Features = () => {
                         return (
                             <div
                                 key={feature.title}
-                                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] p-7 transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/[0.045] hover:shadow-xl hover:shadow-emerald-950/30"
+                                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] p-7 transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/4.5 hover:shadow-xl hover:shadow-emerald-950/30"
                             >
                                 {/* Hover Decoration */}
                                 <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-emerald-400/0 blur-3xl transition-all duration-500 group-hover:bg-emerald-400/10" />
@@ -121,7 +120,7 @@ const Features = () => {
                                         {feature.title}
                                     </h3>
 
-                                    <p className="min-h-[100px] text-sm leading-7 text-gray-400">
+                                    <p className="min-h-25 text-sm leading-7 text-gray-400">
                                         {feature.description}
                                     </p>
 
@@ -146,7 +145,7 @@ const Features = () => {
                 </div>
 
                 {/* Bottom CTA */}
-                <div className="mt-14 flex flex-col items-center justify-between gap-6 rounded-3xl border border-emerald-400/15 bg-gradient-to-r from-emerald-500/10 via-white/[0.03] to-teal-500/10 p-8 sm:p-10 lg:flex-row">
+                <div className="mt-14 flex flex-col items-center justify-between gap-6 rounded-3xl border border-emerald-400/15 bg-linear-to-r from-emerald-500/10 via-white/3 to-teal-500/10 p-8 sm:p-10 lg:flex-row">
 
                     <div className="max-w-xl">
                         <div className="mb-3 flex items-center gap-2 text-sm font-medium text-emerald-300">
@@ -167,7 +166,7 @@ const Features = () => {
 
                     <Link
                         href="/events"
-                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all duration-300 hover:scale-105 hover:shadow-emerald-500/30"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-linear-to-r from-emerald-500 to-teal-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all duration-300 hover:scale-105 hover:shadow-emerald-500/30"
                     >
                         Explore All Events
                         <ArrowRight size={18} />
