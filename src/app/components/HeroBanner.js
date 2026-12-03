@@ -1,173 +1,231 @@
+
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
 import { Button, Chip } from "@heroui/react";
 import {
     ArrowRight,
     Heart,
-    Snowflake,
+    CalendarDays,
     Users,
-    Shirt,
     HandHeart,
+    TreePine,
+    Utensils,
+    Sparkles,
+    MapPin,
+    Droplets,
 } from "lucide-react";
+
+const categories = [
+    {
+        name: "Blood Donation",
+        icon: Droplets,
+    },
+    {
+        name: "Tree Plantation",
+        icon: TreePine,
+    },
+    {
+        name: "Food Distribution",
+        icon: Utensils,
+    },
+    {
+        name: "Social Welfare",
+        icon: HandHeart,
+    },
+];
+
+const stats = [
+    {
+        value: "120+",
+        label: "Events Organized",
+        icon: CalendarDays,
+    },
+    {
+        value: "2.5K+",
+        label: "Participants",
+        icon: Users,
+    },
+    {
+        value: "500+",
+        label: "Volunteers",
+        icon: Heart,
+    },
+];
 
 const HeroBanner = () => {
     return (
-        <section className="relative isolate overflow-hidden bg-[#101827] px-5 py-20 text-white sm:px-8 lg:px-16">
-            {/* Background decorations */}
-            <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-cyan-500/20 blur-[120px]" />
-            <div className="pointer-events-none absolute -bottom-40 -right-20 h-96 w-96 rounded-full bg-blue-500/20 blur-[120px]" />
+        <section className="relative isolate overflow-hidden bg-[#071a16] text-white">
+            {/* Background Decorations */}
+            <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-emerald-500/15 blur-[100px]" />
+            <div className="absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-teal-500/15 blur-[120px]" />
 
-            <div className="relative mx-auto flex max-w-7xl flex-col items-center gap-14 lg:flex-row lg:gap-16">
+            <div className="container relative mx-auto px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-28">
+                <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-12">
 
-                {/* Left Content */}
-                <div className="w-full flex-1 space-y-7">
+                    {/* Left Content */}
+                    <div className="relative z-10 max-w-2xl">
 
-                    <Chip
-                        variant="bordered"
-                        className="border-white/20 bg-white/10 px-3 py-5 text-cyan-200 backdrop-blur-xl"
-                    >
-                        <span className="flex items-center gap-2">
-                            <Snowflake size={16} />
-                            Together We Can Make a Difference
-                        </span>
-                    </Chip>
+                        <Chip
+                            variant="bordered"
+                            radius="full"
+                            className="mb-6 border-emerald-400/30 bg-emerald-400/10 px-3 py-5 text-emerald-300"
+                        >
+                            <span className="flex items-center gap-2 text-sm font-medium">
+                                <Sparkles size={16} />
+                                Together for a Better Society
+                            </span>
+                        </Chip>
 
-                    <div className="space-y-5">
-                        <h1 className="max-w-2xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-                            Spread Warmth,
-                            <span className="block bg-linear-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">
-                                Share Happiness.
+                        <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                            Make a Difference,
+                            <span className="mt-2 block bg-gradient-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
+                                Create an Impact.
                             </span>
                         </h1>
 
-                        <p className="max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-                            A little kindness can make a big difference. Donate your
-                            unused winter clothes and help people in need stay warm
-                            this winter. Together, let&apos;s build a warmer and happier
-                            community.
+                        <p className="mt-6 max-w-xl text-base leading-8 text-gray-300 sm:text-lg">
+                            Discover meaningful social events, join community campaigns,
+                            volunteer for a better cause, and become a part of positive
+                            change. Together, we can build a better society.
                         </p>
-                    </div>
 
-                    {/* Action Buttons */}
-                    <div className="flex flex-wrap gap-4">
-                        <Button
-                            color="primary"
-                            size="lg"
-                            radius="full"
-                            className="bg-linear-to-r from-cyan-500 to-blue-600 px-7 font-semibold shadow-lg shadow-blue-500/20"
-                            endContent={<ArrowRight size={18} />}
-                        >
-                            Donate Clothes
-                        </Button>
+                        {/* Event Categories */}
+                        <div className="mt-7 flex flex-wrap gap-3">
+                            {categories.map((category) => {
+                                const Icon = category.icon;
 
-                        <Button
-                            size="lg"
-                            radius="full"
-                            variant="bordered"
-                            className="border-white/30 bg-white/5 px-7 font-semibold text-white backdrop-blur-xl hover:bg-white/10"
-                        >
-                            Explore Events
-                        </Button>
-                    </div>
-
-                    {/* Statistics */}
-                    <div className="grid max-w-lg grid-cols-3 gap-5 border-t border-white/10 pt-8">
-                        <div>
-                            <div className="flex items-center gap-2 text-cyan-300">
-                                <Users size={19} />
-                                <h3 className="text-2xl font-bold">1,250+</h3>
-                            </div>
-                            <p className="mt-1 text-sm text-slate-400">
-                                People Helped
-                            </p>
+                                return (
+                                    <div
+                                        key={category.name}
+                                        className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-gray-200 backdrop-blur-md sm:text-sm"
+                                    >
+                                        <Icon size={15} className="text-emerald-400" />
+                                        {category.name}
+                                    </div>
+                                );
+                            })}
                         </div>
 
-                        <div>
-                            <div className="flex items-center gap-2 text-cyan-300">
-                                <Shirt size={19} />
-                                <h3 className="text-2xl font-bold">850+</h3>
-                            </div>
-                            <p className="mt-1 text-sm text-slate-400">
-                                Clothes Donated
-                            </p>
+                        {/* CTA Buttons */}
+                        <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+                            <Button
+                                as={Link}
+                                href="/events"
+                                color="primary"
+                                size="lg"
+                                radius="full"
+                                className="bg-gradient-to-r from-emerald-500 to-teal-600 px-7 font-semibold text-white shadow-lg shadow-emerald-500/20"
+                                endContent={<ArrowRight size={18} />}
+                            >
+                                Explore Events
+                            </Button>
+
+                            <Button
+                                as={Link}
+                                href="/volunteer"
+                                size="lg"
+                                radius="full"
+                                variant="bordered"
+                                className="border-white/30 bg-white/5 px-7 font-semibold text-white backdrop-blur-xl hover:bg-white/10"
+                                startContent={<Heart size={17} />}
+                            >
+                                Become a Volunteer
+                            </Button>
                         </div>
 
-                        <div>
-                            <div className="flex items-center gap-2 text-cyan-300">
-                                <HandHeart size={19} />
-                                <h3 className="text-2xl font-bold">120+</h3>
-                            </div>
-                            <p className="mt-1 text-sm text-slate-400">
-                                Volunteers
-                            </p>
+                        {/* Statistics */}
+                        <div className="mt-12 grid grid-cols-3 gap-4 border-t border-white/10 pt-8">
+                            {stats.map((stat) => {
+                                const Icon = stat.icon;
+
+                                return (
+                                    <div key={stat.label}>
+                                        <div className="mb-2 flex items-center gap-2 text-emerald-400">
+                                            <Icon size={17} />
+                                            <span className="text-xl font-bold text-white sm:text-2xl">
+                                                {stat.value}
+                                            </span>
+                                        </div>
+
+                                        <p className="text-xs text-gray-400 sm:text-sm">
+                                            {stat.label}
+                                        </p>
+                                    </div>
+                                );
+                            })}
                         </div>
                     </div>
-                </div>
 
+                    {/* Right Image */}
+                    <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
 
-                {/* Right Image Section */}
-                <div className="relative w-full flex-1 lg:pr-5">
+                        {/* Image Background */}
+                        <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-emerald-400/20 to-teal-500/10 blur-2xl" />
 
-                    {/* Glass Background */}
-                    <div className="absolute -inset-4 rounded-[2rem] bg-linear-to-br from-cyan-400/20 to-blue-600/20 opacity-80 blur-2xl" />
-
-                    <div className="relative rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl backdrop-blur-2xl sm:p-4">
-
-                        {/* Main Image */}
-                        <div className="relative h-87.5 overflow-hidden rounded-[1.5rem] sm:h-112.5">
+                        <div className="relative aspect-[4/4.2] overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/30">
                             <Image
-                                src="https://media.istockphoto.com/id/1388517849/photo/close-up-of-woman-packing-clothes-in-donation-boxes-for-charitable-foundation.jpg?s=612x612&w=0&k=20&c=fyM2ZninZ0QgDAfAeT3geXPYfhNnhenuV--lVJssqok="
-                                alt="Woman packing clothes into donation boxes for charity"
+                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTI_6ig3OSv9ezr3XX-jJivr4RQeX9HpTAEPzFwFqz6Q1XseSwfNAa1VQc&s=10"
+                                alt="Volunteers working together for social development"
                                 fill
-                                sizes="(max-width: 1024px) 100vw, 50vw"
+                                priority
+                               sizes="(max-width: 600px) 100vw, 50vw"
                                 className="object-cover"
                             />
 
-                            {/* Image Overlay */}
-                            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#071a16]/70 via-transparent to-transparent" />
 
                             {/* Image Caption */}
-                            <div className="absolute bottom-6 left-6 right-6">
-                                <p className="text-sm font-medium text-cyan-200">
-                                    Small Acts, Big Impact
-                                </p>
-                                <h3 className="mt-1 text-2xl font-bold text-white">
-                                    Give Warmth. Give Hope.
-                                </h3>
+                            <div className="absolute bottom-7 left-6 right-6">
+                                <div className="flex items-center gap-2 text-sm font-medium text-emerald-300">
+                                    <MapPin size={16} />
+                                    <span>Community • Humanity • Togetherness</span>
+                                </div>
+
+                                <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+                                    Small Actions,
+                                    <br />
+                                    Big Changes.
+                                </h2>
+                            </div>
+                        </div>
+
+                        {/* Floating Glass Card - Bottom Right */}
+                        <div className="absolute -bottom-7 -right-3 z-20 max-w-60 rounded-2xl border border-white/20 bg-white/10 p-4 shadow-xl backdrop-blur-xl sm:-right-8 sm:max-w-[270px]">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                                    <Heart size={23} fill="currentColor" />
+                                </div>
+
+                                <div>
+                                    <p className="text-sm font-bold text-white">
+                                        Be the Reason
+                                    </p>
+                                    <p className="text-xs text-gray-300">
+                                        Someone Smiles Today
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Floating Top Badge */}
+                        <div className="absolute -right-2 -top-5 z-20 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 shadow-xl backdrop-blur-xl sm:-right-5">
+                            <div className="flex items-center gap-2">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                                    <Users size={17} />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-bold text-white">Join Us</p>
+                                    <p className="text-[11px] text-gray-300">
+                                        Make an Impact
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
                     </div>
-
-                    {/* Bottom Right Floating Card */}
-                    <div className="absolute -bottom-7 right-0 z-20 -mr-3 sm:-mr-5 lg:-mr-8">
-                        <div className="flex max-w-67.5 items-center gap-3 rounded-2xl border border-white/20 bg-slate-900/75 p-4 shadow-2xl backdrop-blur-2xl">
-
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 text-rose-300">
-                                <Heart size={25} fill="currentColor" />
-                            </div>
-
-                            <div>
-                                <h4 className="font-semibold text-white">
-                                    Every Donation Matters
-                                </h4>
-                                <p className="text-xs text-slate-300">
-                                    Be someone&apos;s reason to smile.
-                                </p>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    {/* Top Right Badge */}
-                    <div className="absolute -top-5 right-3 z-20 rounded-full border border-white/20 bg-slate-900/70 px-4 py-3 text-sm font-medium text-white shadow-lg backdrop-blur-xl sm:right-0">
-                        <span className="flex items-center gap-2">
-                            <Heart size={16} className="text-rose-400" />
-                            Spread Kindness
-                        </span>
-                    </div>
-
                 </div>
-
             </div>
         </section>
     );
