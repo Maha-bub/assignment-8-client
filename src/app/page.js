@@ -1,11 +1,10 @@
 import React from 'react';
+import HeroBanner from './components/HeroBanner';
 
 const HomePage = () => {
-  return (
-    <div>
-      
-    </div>
-  );
+  return <>
+    <HeroBanner></HeroBanner>
+  </>;
 };
 
 export default HomePage;
