@@ -46,8 +46,17 @@ const EventCard = ({ event }) => {
     // Adjust according to your actual database field.
     const eventId = event._id || event.id;
 
+    // Past event (date-only string comparison — matches the "YYYY-MM-DD"
+    // contract). Home never shows past events; /events and /joined might.
+    const today = new Date().toISOString().slice(0, 10);
+    const isPast = Boolean(event.date) && String(event.date).slice(0, 10) < today;
+
     return (
-        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/4.5 hover:shadow-xl hover:shadow-emerald-950/30">
+        <article
+            className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/4.5 hover:shadow-xl hover:shadow-emerald-950/30 ${
+                isPast ? "opacity-60" : ""
+            }`}
+        >
 
             {/* Event Thumbnail */}
             <div className="relative aspect-16/10 overflow-hidden bg-emerald-950/40">
@@ -85,9 +94,17 @@ const EventCard = ({ event }) => {
                     </div>
                 )}
 
-                {/* Category */}
-                <div className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                    {category}
+                {/* Category (+ Ended badge for past events) */}
+                <div className="absolute right-4 top-4 flex items-center gap-2">
+                    {isPast && (
+                        <span className="rounded-full border border-rose-300/30 bg-black/60 px-3 py-1.5 text-xs font-semibold text-rose-300 backdrop-blur-md">
+                            Ended
+                        </span>
+                    )}
+
+                    <div className="rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                        {category}
+                    </div>
                 </div>
             </div>
 

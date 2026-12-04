@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Input, Label, TextField } from "@heroui/react";
 import { authClient } from "@/lib/auth-clients";
+import { Icon } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
 
 const FIELD_LABELS = {
   name: "Name",
@@ -91,6 +93,22 @@ export default function SignUpForm() {
       setLoading(false);
     }
   }
+  const handleGoogleSignIn = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: safeNext(),
+      });
+
+    } catch (error) {
+      console.error("Google Sign In Error:", error);
+      setError(error.message || "Google sign-in failed.");
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
@@ -186,6 +204,24 @@ export default function SignUpForm() {
           >
             {loading ? "Creating account…" : "Sign up"}
           </Button>
+
+          <div className="flex items-center gap-2 my-2">
+            <div className="flex-1 h-px bg-gray-300"></div>
+            <span className="text-sm text-gray-500">অথবা</span>
+            <div className="flex-1 h-px bg-gray-300"></div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 w-full max-w-md m-auto gap-3">
+            <Button
+              type="button"
+              onPress={handleGoogleSignIn}
+              isDisabled={loading}
+              className="w-full flex items-center justify-center gap-2"
+              variant="tertiary"
+            >
+              <FcGoogle size={20} />
+              Sign in with Google
+            </Button>
+          </div>
         </form>
       </div>
     </div>

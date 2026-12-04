@@ -28,7 +28,7 @@ const USER_MENU_LINKS = [
     icon: CalendarDays,
   },
   {
-    href: "/events/joined",
+    href: "/joined",
     label: "Joined Events",
     icon: Users,
   },
