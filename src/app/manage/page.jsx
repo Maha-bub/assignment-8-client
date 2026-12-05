@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
     AlertTriangle,
     CalendarDays,
@@ -9,33 +9,38 @@ import {
     RefreshCw,
 } from "lucide-react";
 
-import UpdateEvent from "../components/UpdateEvent";
+import ManageEventCard from "../components/ManageEventCard";
 
 const SKELETONS = [0, 1, 2, 3, 4, 5];
 
 const ManageEvents = () => {
     const [events, setEvents] = useState([]);
-    const [status, setStatus] = useState("loading");
+    const [status, setStatus] = useState("loading"); // loading | ready | error | unauthorized
+    // Bumped by the retry button to re-run the effect.
     const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
 
-        fetch("http://localhost:5000/event")
+        fetch("/api/my-events")
             .then(async (res) => {
-                if (!res.ok) {
-                    throw new Error(`Request failed: ${res.status}`);
-                }
-
-                const data = await res.json();
-
                 if (cancelled) return;
-
+                if (res.status === 401) {
+                    setEvents([]);
+                    setStatus("unauthorized");
+                    return;
+                }
+                if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+                const data = await res.json();
+                if (cancelled) return;
                 setEvents(Array.isArray(data) ? data : []);
                 setStatus("ready");
             })
             .catch(() => {
-                if (!cancelled) setStatus("error");
+                if (!cancelled) {
+                    setEvents([]);
+                    setStatus("error");
+                }
             });
 
         return () => {
@@ -46,6 +51,10 @@ const ManageEvents = () => {
     function handleRetry() {
         setStatus("loading");
         setReloadKey((key) => key + 1);
+    }
+
+    function handleLeft(id) {
+        setEvents((prev) => prev.filter((event) => event._id !== id));
     }
 
     return (
@@ -73,11 +82,36 @@ const ManageEvents = () => {
                     </h2>
 
                     <p className="mt-5 text-sm leading-7 text-muted-foreground sm:text-base">
-                        Manage all your community events in one place.
-                        View event details, update information, and
-                        keep everything organized with ease.
+                        Events you have joined. Edit the details or leave an
+                        event — it will stay available for everyone else.
                     </p>
                 </div>
+
+                {/* Session expired / signed out */}
+                {status === "unauthorized" && (
+                    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-border bg-card px-6 py-12 text-center">
+
+                        <CalendarX size={34} className="text-emerald-600 dark:text-emerald-400" />
+
+                        <div>
+                            <p className="font-semibold text-foreground">
+                                Sign in to manage your events
+                            </p>
+
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                Your session ended. Sign in again to manage the
+                                events you joined.
+                            </p>
+                        </div>
+
+                        <Link
+                            href="/auth/signin?next=/manage"
+                            className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-emerald-500 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:scale-105"
+                        >
+                            Sign in
+                        </Link>
+                    </div>
+                )}
 
                 {/* Error State */}
                 {status === "error" && (
@@ -87,12 +121,12 @@ const ManageEvents = () => {
 
                         <div>
                             <p className="font-semibold text-foreground">
-                                Could not load events
+                                Could not load your events
                             </p>
 
                             <p className="mt-1 text-sm text-muted-foreground">
-                                Something went wrong while fetching events.
-                                Please try again.
+                                Something went wrong while fetching the events
+                                you joined. Please try again.
                             </p>
                         </div>
 
@@ -115,13 +149,21 @@ const ManageEvents = () => {
 
                         <div>
                             <p className="font-semibold text-foreground">
-                                No events found
+                                No joined events yet
                             </p>
 
                             <p className="mt-1 text-sm text-muted-foreground">
-                                Create your first event to get started.
+                                Join an event first, then it will show up here
+                                for editing.
                             </p>
                         </div>
+
+                        <Link
+                            href="/events"
+                            className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-emerald-500 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:scale-105"
+                        >
+                            Explore Events
+                        </Link>
                     </div>
                 )}
 
@@ -146,9 +188,10 @@ const ManageEvents = () => {
                                 </div>
                             ))
                             : events.map((event) => (
-                                <UpdateEvent
+                                <ManageEventCard
                                     key={event._id}
                                     event={event}
+                                    onLeft={handleLeft}
                                 />
                             ))}
                     </div>
