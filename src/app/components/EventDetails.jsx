@@ -147,7 +147,7 @@ const EventDetails = ({ id }) => {
             <section className="bg-background px-5 py-20 sm:px-8 lg:px-10">
                 <div className="mx-auto max-w-4xl animate-pulse space-y-6">
                     <div className="h-4 w-32 rounded bg-muted" />
-                    <div className="aspect-[16/7] w-full rounded-2xl bg-muted" />
+                    <div className="aspect-16/7 w-full rounded-2xl bg-muted" />
                     <div className="h-8 w-3/4 rounded bg-muted" />
                     <div className="h-4 w-1/2 rounded bg-muted" />
                     <div className="space-y-3">
@@ -228,7 +228,7 @@ const EventDetails = ({ id }) => {
                 <BackLink />
 
                 {/* Hero image */}
-                <div className="relative mt-6 aspect-[16/7] w-full overflow-hidden rounded-2xl border border-border bg-muted">
+                <div className="relative mt-6 aspect-16/7 w-full overflow-hidden rounded-2xl border border-border bg-muted">
                     {hasImage ? (
                         <Image
                             src={event.image}
@@ -236,15 +236,15 @@ const EventDetails = ({ id }) => {
                             fill
                             sizes="(max-width: 896px) 100vw, 896px"
                             className="object-cover"
-                            priority
+                            preload
                         />
                     ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-500/20 to-teal-500/10">
+                        <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-emerald-500/20 to-teal-500/10">
                             <CalendarDays size={56} className="text-emerald-600 dark:text-emerald-300" />
                         </div>
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
 
                     {/* Date badge */}
                     {date && (
@@ -334,7 +334,7 @@ const EventDetails = ({ id }) => {
                 </div>
 
                 {/* Join event */}
-                <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+                <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-emerald-400/20 bg-emerald-500/6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
                     <div>
                         <h2 className="text-lg font-semibold text-foreground">
                             Want to be part of this event?
