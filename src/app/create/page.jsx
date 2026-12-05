@@ -14,18 +14,9 @@ import {
     FileText,
     Loader2,
 } from "lucide-react";
+import { EVENT_CATEGORIES } from "@/lib/event-categories";
 
 const initialErrors = {};
-
-const categories = [
-    "Environment",
-    "Education",
-    "Health",
-    "Community",
-    "Technology",
-    "Social Work",
-    "Other",
-];
 
 // Date-only UTC string — same boundary GET /api/events uses for its $gte filter
 const today = new Date().toISOString().slice(0, 10);
@@ -236,7 +227,7 @@ export default function CreateEventForm() {
                                         Select category
                                     </option>
 
-                                    {categories.map((category) => (
+                                    {EVENT_CATEGORIES.map((category) => (
                                         <option key={category} value={category}>
                                             {category}
                                         </option>

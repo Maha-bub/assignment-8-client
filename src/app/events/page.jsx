@@ -9,6 +9,7 @@ import {
     CalendarX,
     RefreshCw,
 } from "lucide-react";
+import { upcomingEvents } from "@/lib/event-sort";
 import EventCard from "../components/EventCard";
 
 
@@ -28,7 +29,9 @@ const UpcomingEvents = () => {
                 if (!res.ok) throw new Error(`Request failed: ${res.status}`);
                 const data = await res.json();
                 if (cancelled) return;
-                setEvents(Array.isArray(data) ? data : []);
+                // Express returns insertion order; filter past events and
+                // sort soonest-first so the listing is actually upcoming.
+                setEvents(upcomingEvents(data));
                 setStatus("ready");
             })
             .catch(() => {

@@ -23,7 +23,7 @@ const USER_MENU_LINKS = [
     icon: PlusCircle,
   },
   {
-    href: "/events/manage",
+    href: "/manage",
     label: "Manage Events",
     icon: CalendarDays,
   },

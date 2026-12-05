@@ -3,7 +3,10 @@ import { auth } from "@/lib/auth";
 import { getSessionCookie } from "better-auth/cookies";
 
 function toSignIn(request) {
-    return NextResponse.redirect(new URL("/auth/signin", request.url));
+    const signInUrl = new URL("/auth/signin", request.url);
+    // Preserve the destination so safeNext() can return the user there.
+    signInUrl.searchParams.set("next", request.nextUrl.pathname);
+    return NextResponse.redirect(signInUrl);
 }
 
 export async function proxy(request) {
@@ -28,5 +31,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-       matcher: ["/create", "/manage", "/joined"],
+       matcher: ["/create", "/manage", "/manage/:path*", "/joined"],
 };

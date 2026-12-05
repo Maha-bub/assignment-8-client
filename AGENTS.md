@@ -2,61 +2,80 @@
 
 ## What this is
 
-Next.js 16.5 App Router app (`assignment-8-client`).
+Next.js 16.5 App Router app (`assignment-8-client`) — a social/volunteer events platform.
 
-- **JavaScript only.** No TypeScript, no `tsconfig.json`, no typechecking step. Don't introduce `.ts` files.
-- App code lives in `src/` (App Router: `src/app/`). Path alias `@/*` → `./src/*` (from `jsconfig.json`).
+- **JavaScript only.** No TypeScript, no `tsconfig.json`, no typecheck step. Don't add `.ts` files.
+- App code lives in `src/`; alias `@/*` → `./src/*` (`jsconfig.json`).
 - Package manager is **npm** (`package-lock.json` committed). Don't add yarn/pnpm/bun lockfiles.
 - Key deps: Better Auth + MongoDB, HeroUI v3, Tailwind CSS v4, `react-hot-toast`, `lucide-react`, `react-icons`.
 
 ## Commands
 
-- `npm run dev` — dev server (Turbopack) · `npm run lint` — ESLint 10 + `eslint-config-next/core-web-vitals` · `npm run build` — production build.
-- Verify changes with `npm run lint` **then** `npm run build`. There is no test/format/typecheck script (none should be invented), and no CI (`.github/` absent).
-- **`next build` does not run ESLint in Next 16** — lint errors won't fail a build, so always run `npm run lint` explicitly.
-- **Lint baseline exits 1**: `src/app/components/Header.jsx:82` has a pre-existing `react-hooks/set-state-in-effect` error (`setOpen(false)` in an effect). It is the *only* error — judge your work by whether it adds new issues, and don't "fix" it unless asked.
-- On this machine PowerShell blocks `.ps1` shims: use **`npm.cmd run ...`** and **`npx.cmd ...`** (plain `npm`/`npx` die with "running scripts is disabled").
-- A long-running dev server once kept serving **stale API route code** while page edits hot-reloaded normally. If an edited route handler seems ignored, restart the dev server before debugging further.
+- `npm.cmd run dev` · `npm.cmd run lint` · `npm.cmd run build` — on this machine PowerShell blocks `.ps1` shims, so plain `npm`/`npx` die with "running scripts is disabled".
+- Verify with `npm.cmd run lint` **then** `npm.cmd run build`. There is no test/format/typecheck script and no CI.
+- **`next build` does not run ESLint in Next 16** — lint errors won't fail a build, so run lint explicitly.
+- **The lint baseline is red; the build currently passes.** Don't chase the pre-existing lint errors as your own regressions:
+  - 3 pre-existing `react-hooks/set-state-in-effect` errors — `src/(auth)/SignInForm.js:24`, `src/(auth)/SignUpForm.js:37`, `src/app/components/Header.jsx:77`.
+- A long-running dev server has served **stale API route code** while page edits hot-reloaded. Restart it if an edited route handler seems ignored.
 
-## Where things live
+## Routes and layout
 
-- `src/app/page.js` is the home page (renders `HeroBanner` + `Features` + `UpcomingEvents`); `src/app/layout.js` renders `Header` → `children` → `<Toaster>` → `Footer`.
-- Components live in `src/app/components/` with **mixed extensions** (`Header.jsx`, `HeroBanner.js`, `Features.jsx`, `Footer.jsx`, `EventCard.jsx`, `UpcomingEvents.jsx`, `EventDetails.jsx`) — keep each file's existing extension.
-- Auth UI lives in **`src/(auth)/`** (`SignInForm`, `SignUpForm`, `UserMenu`) — despite the parens this is *outside* `src/app/`, so it's an ordinary folder imported as `@/(auth)/...`, not a route group. Thin server pages: `src/app/auth/{signin,signup}/page.js` (metadata + prop passing).
-- Shared code in `src/lib/`: `auth.js` (Better Auth server instance), `auth-clients.js` (**plural** — browser client), `db.js` (cached Mongo helper for API routes; `getDb(name)`).
-- Forms follow the project's **FormData pattern**: capture `const form = e.currentTarget` and `new FormData(form)` synchronously (before any `await`) → `Object.fromEntries(...)` → validate → submit → `form.reset()` after the await.
-- `react-hot-toast` is installed and `<Toaster>` is already mounted in the root layout — `toast.success(...)` works when imported; don't add another toast/portal system.
-- Nav/Header links to `/events`, `/manage`, `/joined` — those pages **don't exist yet (404)**, as do `EventCard`'s `/events` CTAs. Known gaps, not regressions. The event form lives at **`/create`**.
+- Pages: `/` (HeroBanner + Features + UpcomingEvents), `/events`, `/events/[id]`, `/create`, `/manage`, `/manage/[id]`, `/joined`, `/auth/{signin,signup}`.
+- Components are all `.jsx` in `src/app/components/`. Auth UI is `.js` in `src/(auth)/` — an ordinary folder imported as `@/(auth)/...`, not a route group. Pages mix `.js` and `.jsx`; keep each file's existing extension.
+- `src/lib/`: `auth.js` (Better Auth server), `auth-clients.js` (**plural** — browser client), `db.js` (cached Mongo helper), `safe-next.js` (post-auth redirect / OAuth error helpers).
+- `src/proxy.js` is the route guard: `matcher: ["/create", "/manage", "/manage/:path*", "/joined"]` (inline literals — variables are ignored at build time), cookie pre-check then `auth.api.getSession()`, DB failure treated as logged out, redirect to `/auth/signin?next=<path>`.
 
-## Events data flow (cross-repo contract)
+## Two event data paths (easy to edit the wrong one)
 
-- **This app only reads events.** Documents are written by an external Express API in a sibling repo (`http://localhost:5000/event`, CORS open, collection `events`) — don't add an in-app write path for events.
-- `GET /api/events` → `getDb("social-events").collection("events")`, `.find({ date: { $gte: today } }).sort({ date: 1 }).limit(6)`, returns 503 JSON on Mongo failure.
-- **Database names matter**: `src/lib/auth.js` and the events API both target the **`social-events`** database *explicitly* (`client.db('social-events')`). Never pass a bare `.db()` — the URI has no database path, so it would resolve to the driver default `test` (an abandoned DB that still holds stale auth docs).
-- **`date` is a date-only ISO string** (`"YYYY-MM-DD"`, what `<input type="date">` produces) — string `$gte`/sort are chronological. If a future page stores BSON `Date`s instead, swap `$gte: today` for `$gte: new Date()` (one line in the route).
-- The MongoDB URI points at an **Atlas cluster** — no local `mongod` is needed (old notes about `localhost:27017` are stale).
+- **Public lists and event creation call the external Express API at `http://localhost:5000`** (it must be running):
+  - home + `/events` → `GET /event`
+  - `/create` → `POST /event`
+- `GET /event` returns unsorted insertion order; home + `/events` filter past events and sort soonest-first (date, then time) on the client via `src/lib/event-sort.js` (`upcomingEvents`). Undated/invalid-date events are dropped; home is capped at 6.
+- **Manage, details, join, and joined-events use in-app routes + Mongo**:
+  - `/manage` → `GET /api/my-events` (only the session user's joined events)
+  - `/manage/[id]` → server page validates session + `event_registrations`; `UpdateEvent` saves via `PUT /api/events/[id]`
+  - Leave (not global delete) → `DELETE /api/events/[id]/join`, which removes only the current user's registration
+  - `/events/[id]` server page reads Mongo directly for metadata/404, then client `EventDetails` refetches `GET /api/events/[id]`
+  - `GET`/`POST /api/events/[id]/join` — join status and join; writes `event_registrations`
+  - `/joined` → `GET /api/my-events` (registrations joined to events)
+- `GET /api/events` (6 upcoming) exists but **no page in this repo calls it**; changing it won't affect the home/events UI.
+- Event creation is still owned by Express, but **edit/leave are in-app** because the Express `PUT`/`DELETE`/`/manage`/join handlers are broken (`eventsCollection` is undefined) and have no Better Auth session. Don't add more in-app event writes without the same session + joined-registration check.
+- `src/app/manage/[id]/page.jsx` is a real server edit page; the compact list card is `src/app/components/ManageEventCard.jsx`, and `UpdateEvent` is the full editor.
 
-## Config quirks (read before editing)
+## Data contract
 
-- `next.config.mjs`: `cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`, `experimental.agentFeedback: true`, and `images.remotePatterns` allows **any https host** (`hostname: "**"`) — `next/image` works with arbitrary remote URLs.
-- **Cache Components**: runtime data must not sit in the static shell — this bit us before, pick the right escape hatch:
-  - page-level `await searchParams`: wrap the consumer in `<Suspense>`, or set `export const instant = false` for a blocking route (pattern used by `src/app/auth/signin/page.js`);
-  - client `useSearchParams()`: nearest parent needs a `<Suspense>` boundary, otherwise the served static HTML contains only the fallback;
-  - `cookies()`/`headers()` need a `<Suspense>` boundary too; `export const dynamic = 'force-static'` is unsupported in route handlers.
-- **Tailwind CSS v4, CSS-first.** There is no `tailwind.config.*` or `postcss.config.*` and none should be added — the loader is a Turbopack rule in `next.config.mjs` (`*.css` → `@tailwindcss/turbopack`). `src/app/globals.css` starts `@import "tailwindcss"` then `@import "@heroui/styles"` — keep that order.
-- **HeroUI v3** (`@heroui/react` + `@heroui/styles`): no provider needed, but components are client-side only. Conventions in use: `TextField > Label + Input` (put `name`/`isRequired` on `TextField`, `type`/`placeholder`/`onChange` on `Input`), `Button` with `isPending`/`isDisabled`/`fullWidth`, `Alert status="danger"` composed as `Alert.Indicator` + `Alert.Content > Alert.Description`.
-- **Next 16 middleware convention is `src/proxy.js`, not `middleware.js`** (middleware is deprecated): export a `function proxy` plus `config.matcher`. The file exists but its `matcher: []` is **empty, so it currently runs nowhere**; when enabled it does a full `auth.api.getSession()` per matched request.
-- Local Next.js docs are the source of truth for this version: `node_modules/next/dist/docs/`, with everything useful nested under `node_modules/next/dist/docs/app/` (e.g. `getting-started/route-handlers.md`, `guides/authentication-with-cache-components.md`, `api-reference/file-conventions/proxy.md`). Prefer these over training-data knowledge.
-- `.env` lives at the repo root and **every `.env*` file is gitignored** (even `.env.example` stays untracked). Current keys: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MONGODB_DATABASE_URI`. Referenced but **unset**: `NEXT_PUBLIC_APP_URL` (client falls back to same-origin), `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET` — the missing OAuth creds only produce warnings during `next build`.
+- Always target the **`social-events`** database explicitly (`client.db('social-events')` / `getDb("social-events")`). Never call bare `.db()` — the URI has no DB path, so it would resolve to the stale `test` database.
+- `events.date` is a date-only ISO string (`"YYYY-MM-DD"`); string `$gte`/sort are chronological. If BSON `Date`s ever appear, switch the route's `$gte` to `new Date()`.
+- `event_registrations`: `{ eventId: ObjectId, userId: string, userEmail, eventTitle, joinedAt }`; joining twice is a no-op, not an error.
+- Manage authorization keys off this collection: `/api/my-events`, `/manage/[id]`, `PUT /api/events/[id]`, and `DELETE /api/events/[id]/join` all filter by `userId`.
+- MongoDB is Atlas — no local `mongod` needed. `getDb(name)` caches the client on `globalThis` and fails fast (5s server selection).
+- API routes serialize `_id` to a string before returning JSON.
 
-## Better Auth (wired — state verified against the code)
+## Auth
 
-- Server instance `src/lib/auth.js`: `betterAuth({ emailAndPassword: { enabled: true, autoSignIn: false }, socialProviders: {github, google}, database: mongodbAdapter(client.db('social-events')) })` using `process.env.MONGODB_DATABASE_URI` (Atlas) — **a reachable MongoDB is required for every auth call**.
-- Browser client `src/lib/auth-clients.js` — note the **plural filename**. A **single** `createAuthClient()` instance: `authClient` and the destructured `{ signIn, signUp, useSession, signOut, updateUser }` come from the same instance, so session state stays shared.
-- Auth endpoints: `src/app/api/auth/[...all]/route.js` with `export const { GET, POST } = toNextJsHandler(auth)` from `better-auth/next-js`.
-- `src/proxy.js` is the live **route guard**: two-stage check (`getSessionCookie` cheap pre-check → `auth.api.getSession({ headers: request.headers })` re-validation, DB failure treated as logged-out) and `matcher: ["/create", "/manage", "/joined"]` (inline literals — variables are ignored at build time). Unauthenticated → 307 to `/auth/signin`. OAuth credentials for the social buttons are still unset.
-- Call client methods only from Client Components, never on the server. If Server Actions need to set auth cookies, add `nextCookies()` from `better-auth/next-js` as the **last** entry in `plugins`.
+- `src/lib/auth.js`: email/password enabled, `autoSignIn: false`, **Google only** (no GitHub), DB `client.db('social-events')`. Every auth call needs a reachable Mongo.
+- One `createAuthClient()` instance in `auth-clients.js`; call client methods only from Client Components, never on the server.
+- Sign-up does not auto-login — it redirects to `/auth/signin?registered=1`.
+- `safeNext()` and `providerError()` in `src/lib/safe-next.js` read `window.location.search` deliberately; `useSearchParams()` would require a Suspense boundary under Cache Components.
+- If Server Actions ever need to set auth cookies, add `nextCookies()` from `better-auth/next-js` as the **last** entry in `plugins`.
 - `npx auth@latest migrate` only works with the built-in SQL/Kysely adapters — it does **not** apply to this MongoDB setup.
+
+## Cache Components and config quirks
+
+- `next.config.mjs`: `cacheComponents`, `partialPrefetching`, `reactCompiler`, `experimental.agentFeedback`; `next/image` allows any https host.
+- `export const instant = false` is used on `/auth/signin` (awaits `searchParams`), `/events/[id]` (direct Mongo read), and `/manage/[id]` (session + joined check).
+- `src/app/api/my-events/route.js` must rethrow errors containing `"bail out of prerendering"`. Swallowing that signal can bake a static error response.
+- Client `useSearchParams()` needs a `<Suspense>` boundary; `export const dynamic = 'force-static'` is unsupported in route handlers.
+- Tailwind CSS v4 is CSS-first: no `tailwind.config.*`/`postcss.config.*`; the loader is a Turbopack rule in `next.config.mjs`. Keep `@import "tailwindcss"` before `@import "@heroui/styles"` in `globals.css`.
+- HeroUI v3 needs no provider but is client-only. Patterns in use: `TextField > Label + Input` (`name`/`isRequired` on `TextField`), `Button` with `isPending`/`isDisabled`/`fullWidth`, `Alert status="danger"` with `Alert.Indicator` + `Alert.Content > Alert.Description`.
+- `.env` is gitignored. Current keys: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `MONGODB_DATABASE_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `NEXT_PUBLIC_APP_URL` is referenced but unset (client falls back to same-origin).
+- Local Next 16 docs are the source of truth: `node_modules/next/dist/docs/` (most under `app/`). Prefer them over training-data knowledge.
+
+## Conventions
+
+- FormData pattern: capture `const form = e.currentTarget` and `new FormData(form)` synchronously before any `await` → `Object.fromEntries(...)` → validate → submit → `form.reset()` after the await.
+- Create/auth forms use that FormData pattern; the manage edit form (`UpdateEvent`) uses controlled state so it can prefill existing values.
+- `<Toaster>` is already mounted in `src/app/layout.js`; use `react-hot-toast`, don't add another toast/portal system.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

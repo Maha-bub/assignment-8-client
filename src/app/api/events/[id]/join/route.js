@@ -12,6 +12,10 @@ async function currentSession(request) {
   try {
     return await auth.api.getSession({ headers: request.headers });
   } catch (error) {
+    // Next's internal prerender-bailout signal must propagate.
+    if (String(error?.message).includes("bail out of prerendering")) {
+      throw error;
+    }
     console.error("[join] session lookup failed:", error.message);
     return null;
   }
@@ -33,6 +37,9 @@ export async function GET(request, { params }) {
 
     return json({ joined: Boolean(existing) });
   } catch (error) {
+    if (String(error?.message).includes("bail out of prerendering")) {
+      throw error;
+    }
     console.error("[/api/events/:id/join GET] failed:", error.message);
     return json({ message: "Could not load join status" }, 503);
   }
@@ -80,11 +87,68 @@ export async function POST(request, { params }) {
 
     return json({ joined: true }, 201);
   } catch (error) {
+    if (String(error?.message).includes("bail out of prerendering")) {
+      throw error;
+    }
     // Log server-side; never leak connection details to the client.
     console.error("[/api/events/:id/join POST] failed:", error.message);
     return json(
       { message: "Could not join this event. Please try again later." },
-      { status: 503 }
+      503
+    );
+  }
+}
+
+// Leave the event: remove only this user's registration. The event document
+// stays in place for everyone else.
+export async function DELETE(request, { params }) {
+  try {
+    const { id } = await params;
+
+    const session = await currentSession(request);
+    if (!session?.user) {
+      return json({ message: "Sign in to leave this event" }, 401);
+    }
+    if (!ObjectId.isValid(id)) {
+      return json({ message: "Event not found" }, 404);
+    }
+
+    const db = getDb("social-events");
+    const eventObjectId = new ObjectId(id);
+
+    const result = await db.collection("event_registrations").deleteOne({
+      eventId: eventObjectId,
+      userId: session.user.id,
+    });
+
+    // Best-effort legacy cleanup: the in-app join flow writes registrations,
+    // but older/Express-written events may still have a `participants` array.
+    // A cleanup failure must not fail the leave itself.
+    if (session.user.email) {
+      try {
+        await db
+          .collection("events")
+          .updateOne(
+            { _id: eventObjectId },
+            { $pull: { participants: session.user.email } }
+          );
+      } catch (cleanupError) {
+        console.error(
+          "[/api/events/:id/join DELETE] legacy participant cleanup failed:",
+          cleanupError.message
+        );
+      }
+    }
+
+    return json({ left: true, removed: result.deletedCount > 0 });
+  } catch (error) {
+    if (String(error?.message).includes("bail out of prerendering")) {
+      throw error;
+    }
+    console.error("[/api/events/:id/join DELETE] failed:", error.message);
+    return json(
+      { message: "Could not leave this event. Please try again later." },
+      503
     );
   }
 }

@@ -1,162 +1,477 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Pencil, Trash2, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Clock,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  MapPin,
+  Pencil,
+  Save,
+  Tag,
+  UserMinus,
+  Users,
+  X,
+} from "lucide-react";
+
+import { EVENT_CATEGORIES } from "@/lib/event-categories";
 import EventDetails from "./EventDetails";
 
-const API = "http://localhost:5000";
+function initialForm(event) {
+  return {
+    title: event.title || "",
+    image: event.image || "",
+    category: event.category || "",
+    date: event.date || "",
+    time: event.time || "",
+    location: event.location || "",
+    description: event.description || "",
+    needVolunteers:
+      event.needVolunteers === "" || event.needVolunteers == null
+        ? ""
+        : String(event.needVolunteers),
+  };
+}
 
-const UpdateEvent = ({ event, userEmail }) => {
-    const router = useRouter();
-    const [editing, setEditing] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
-    const [form, setForm] = useState({
-        title: event.title || "",
-        location: event.location || "",
-        date: event.date ? String(event.date).slice(0, 10) : "",
-        description: event.description || "",
-    });
+function validateForm(data) {
+  const errors = {};
 
-    const isCreator = event.createdBy === userEmail;
+  const title = data.title.trim();
+  if (!title) errors.title = "Event title is required";
+  else if (title.length < 5) errors.title = "Title must be at least 5 characters";
 
-    const handleChange = (e) =>
-        setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const image = data.image.trim();
+  if (!image) {
+    errors.image = "Image link is required";
+  } else {
+    try {
+      const url = new URL(image);
+      if (!["http:", "https:"].includes(url.protocol)) {
+        errors.image = "Enter a valid image URL";
+      }
+    } catch {
+      errors.image = "Enter a valid image URL";
+    }
+  }
 
-    async function handleSave(e) {
-        e.preventDefault();
-        setSaving(true);
-        setError("");
-        try {
-            const res = await fetch(`${API}/event/${event._id}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...form, email: userEmail }),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || "Update failed");
+  if (!data.category) errors.category = "Please select a category";
 
-            setEditing(false);
-            router.refresh(); // server component data reload
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setSaving(false);
-        }
+  if (!data.date) {
+    errors.date = "Event date is required";
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+    errors.date = "Enter a valid date";
+  }
+
+  if (!data.location.trim()) errors.location = "Event location is required";
+
+  if (!data.description.trim()) {
+    errors.description = "Description is required";
+  } else if (data.description.trim().length < 20) {
+    errors.description = "Description must be at least 20 characters";
+  }
+
+  const needVolunteers = Number(data.needVolunteers);
+  if (!data.needVolunteers || !Number.isInteger(needVolunteers) || needVolunteers < 1) {
+    errors.needVolunteers = "At least 1 volunteer is required";
+  }
+
+  return errors;
+}
+
+export default function UpdateEvent({ event }) {
+  const router = useRouter();
+
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+  const [form, setForm] = useState(() => initialForm(event));
+
+  const inputClass = (field) =>
+    `w-full rounded-xl border bg-[#0d211c] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-emerald-500 ${
+      errors[field] ? "border-red-500" : "border-white/10"
+    }`;
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
+  }
+
+  function cancelEdit() {
+    setEditing(false);
+    setError("");
+    setErrors({});
+    setForm(initialForm(event));
+  }
+
+  async function handleSave(e) {
+    e.preventDefault();
+
+    const validationErrors = validateForm(form);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    setSaving(true);
+    setError("");
+
+    try {
+      const res = await fetch(`/api/events/${event._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          title: form.title.trim(),
+          image: form.image.trim(),
+          location: form.location.trim(),
+          description: form.description.trim(),
+          needVolunteers: Number(form.needVolunteers),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 401) {
+        toast.error("Your session ended. Please sign in again.");
+        return;
+      }
+      if (!res.ok) {
+        throw new Error(data.message || "Could not update this event");
+      }
+
+      setForm(initialForm(data));
+      setEditing(false);
+      setErrors({});
+      toast.success("Event updated");
+      router.refresh();
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+      toast.error(err.message || "Something went wrong");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleLeave() {
+    if (
+      !confirm(
+        "Remove this event from your manage list? It will stay for other users."
+      )
+    ) {
+      return;
     }
 
-    async function handleDelete() {
-        if (!confirm("Ei event ta delete korte chan?")) return;
-        try {
-            const res = await fetch(`${API}/event/${event._id}?email=${userEmail}`, {
-                method: "DELETE",
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || "Delete failed");
+    setLeaving(true);
+    setError("");
 
-            router.push("/manage");
-            router.refresh();
-        } catch (err) {
-            setError(err.message);
-        }
+    try {
+      const res = await fetch(`/api/events/${event._id}/join`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 401) {
+        toast.error("Your session ended. Please sign in again.");
+        return;
+      }
+      if (!res.ok) {
+        throw new Error(data.message || "Could not leave this event");
+      }
+
+      toast.success("You left this event");
+      router.push("/manage");
+      router.refresh();
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+      toast.error(err.message || "Something went wrong");
+    } finally {
+      setLeaving(false);
     }
+  }
 
-    async function handleLeave() {
-        try {
-            const res = await fetch(`${API}/event/${event._id}/join`, {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: userEmail }),
-            });
-            if (!res.ok) throw new Error("Leave failed");
+  return (
+    <section className="min-h-screen bg-[#071a16] px-5 py-16 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-5xl">
+        {/* Header actions */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href="/manage"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-400 transition hover:text-emerald-400"
+          >
+            <ArrowLeft size={18} />
+            Back to Manage
+          </Link>
 
-            router.push("/manage");
-            router.refresh();
-        } catch (err) {
-            setError(err.message);
-        }
-    }
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/events/${event._id}`}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-gray-300 transition hover:border-emerald-400/40 hover:text-white"
+            >
+              View Event
+            </Link>
 
-    const inputClass =
-        "w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white outline-none focus:border-emerald-400";
+            {editing ? (
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-5 py-2.5 text-sm font-semibold text-gray-300 transition hover:border-white/30 hover:text-white"
+              >
+                <X size={16} />
+                Cancel
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+              >
+                <Pencil size={16} />
+                Edit Event
+              </button>
+            )}
 
-    return (
-        <section className="min-h-screen bg-[#071a16] px-5 py-16 sm:px-8 lg:px-10">
-            <div className="mx-auto max-w-5xl">
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                    <Link
-                        href="/manage"
-                        className="inline-flex items-center gap-2 text-sm font-medium text-gray-400 transition hover:text-emerald-400"
-                    >
-                        <ArrowLeft size={18} />
-                        Back to Manage
-                    </Link>
+            <button
+              type="button"
+              onClick={handleLeave}
+              disabled={leaving}
+              className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-5 py-2.5 text-sm font-semibold text-rose-400 transition hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {leaving ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <UserMinus size={16} />
+              )}
+              {leaving ? "Leaving..." : "Leave Event"}
+            </button>
+          </div>
+        </div>
 
-                    <div className="flex items-center gap-3">
-                        {isCreator ? (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={() => setEditing((v) => !v)}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
-                                >
-                                    {editing ? <X size={16} /> : <Pencil size={16} />}
-                                    {editing ? "Cancel" : "Edit Event"}
-                                </button>
+        {error && (
+          <p className="mb-4 rounded-lg border border-rose-400/25 bg-rose-500/5 px-4 py-3 text-sm text-rose-300">
+            {error}
+          </p>
+        )}
 
-                                <button
-                                    type="button"
-                                    onClick={handleDelete}
-                                    className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-5 py-2.5 text-sm font-semibold text-rose-400 transition hover:bg-rose-500 hover:text-white"
-                                >
-                                    <Trash2 size={16} />
-                                    Delete Event
-                                </button>
-                            </>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={handleLeave}
-                                className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-5 py-2.5 text-sm font-semibold text-rose-400 transition hover:bg-rose-500 hover:text-white"
-                            >
-                                Leave Event
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                {error && (
-                    <p className="mb-4 rounded-lg border border-rose-400/25 bg-rose-500/5 px-4 py-3 text-sm text-rose-300">
-                        {error}
-                    </p>
-                )}
-
-                {editing ? (
-                    <form
-                        onSubmit={handleSave}
-                        className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.035] p-6"
-                    >
-                        <input name="title" value={form.title} onChange={handleChange} placeholder="Title" className={inputClass} required />
-                        <input name="location" value={form.location} onChange={handleChange} placeholder="Location" className={inputClass} />
-                        <input type="date" name="date" value={form.date} onChange={handleChange} className={inputClass} />
-                        <textarea name="description" value={form.description} onChange={handleChange} rows={5} placeholder="Description" className={inputClass} />
-
-                        <button
-                            type="submit"
-                            disabled={saving}
-                            className="rounded-lg bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:opacity-60"
-                        >
-                            {saving ? "Saving..." : "Save Changes"}
-                        </button>
-                    </form>
-                ) : (
-                    <EventDetails event={event} />
-                )}
+        {editing ? (
+          <form
+            onSubmit={handleSave}
+            noValidate
+            className="space-y-6 rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"
+          >
+            {/* Title */}
+            <div>
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                <CalendarDays size={16} className="text-emerald-400" />
+                Event Title <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="text"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="e.g. Community Tree Plantation"
+                maxLength={100}
+                className={inputClass("title")}
+              />
+              {errors.title && (
+                <p className="mt-1 text-xs text-red-400">{errors.title}</p>
+              )}
             </div>
-        </section>
-    );
-};
 
-export default UpdateEvent;
+            {/* Image */}
+            <div>
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                <ImageIcon size={16} className="text-emerald-400" />
+                Event Image Link <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="url"
+                name="image"
+                value={form.image}
+                onChange={handleChange}
+                placeholder="https://example.com/event-image.jpg"
+                className={inputClass("image")}
+              />
+              {errors.image && (
+                <p className="mt-1 text-xs text-red-400">{errors.image}</p>
+              )}
+            </div>
+
+            {/* Category + volunteers */}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                  <Tag size={16} className="text-emerald-400" />
+                  Event Category <span className="text-red-400">*</span>
+                </label>
+                <select
+                  name="category"
+                  value={form.category}
+                  onChange={handleChange}
+                  className={inputClass("category")}
+                >
+                  <option value="" disabled>
+                    Select category
+                  </option>
+                  {form.category && !EVENT_CATEGORIES.includes(form.category) && (
+                    <option value={form.category}>{form.category}</option>
+                  )}
+                  {EVENT_CATEGORIES.map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+                {errors.category && (
+                  <p className="mt-1 text-xs text-red-400">
+                    {errors.category}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                  <Users size={16} className="text-emerald-400" />
+                  Need Volunteers <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="number"
+                  name="needVolunteers"
+                  value={form.needVolunteers}
+                  onChange={handleChange}
+                  min="1"
+                  max="10000"
+                  placeholder="e.g. 50"
+                  className={inputClass("needVolunteers")}
+                />
+                {errors.needVolunteers && (
+                  <p className="mt-1 text-xs text-red-400">
+                    {errors.needVolunteers}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Date + time */}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                  <CalendarDays size={16} className="text-emerald-400" />
+                  Event Date <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="date"
+                  name="date"
+                  value={form.date}
+                  onChange={handleChange}
+                  style={{ colorScheme: "dark" }}
+                  className={inputClass("date")}
+                />
+                {errors.date && (
+                  <p className="mt-1 text-xs text-red-400">{errors.date}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                  <Clock size={16} className="text-emerald-400" />
+                  Event Time
+                </label>
+                <input
+                  type="time"
+                  name="time"
+                  value={form.time}
+                  onChange={handleChange}
+                  style={{ colorScheme: "dark" }}
+                  className={inputClass("time")}
+                />
+              </div>
+            </div>
+
+            {/* Location */}
+            <div>
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                <MapPin size={16} className="text-emerald-400" />
+                Event Location <span className="text-red-400">*</span>
+              </label>
+              <input
+                type="text"
+                name="location"
+                value={form.location}
+                onChange={handleChange}
+                placeholder="e.g. Nilphamari, Bangladesh"
+                maxLength={150}
+                className={inputClass("location")}
+              />
+              {errors.location && (
+                <p className="mt-1 text-xs text-red-400">{errors.location}</p>
+              )}
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
+                <FileText size={16} className="text-emerald-400" />
+                Event Description <span className="text-red-400">*</span>
+              </label>
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                rows={5}
+                maxLength={2000}
+                placeholder="Describe your event, its purpose and how volunteers can contribute..."
+                className={`${inputClass("description")} resize-y`}
+              />
+              {errors.description && (
+                <p className="mt-1 text-xs text-red-400">
+                  {errors.description}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Save size={18} />
+                )}
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
+
+              <button
+                type="button"
+                onClick={cancelEdit}
+                disabled={saving}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 text-sm font-semibold text-gray-300 transition hover:border-white/30 hover:text-white disabled:opacity-60"
+              >
+                <X size={18} />
+                Cancel
+              </button>
+            </div>
+
+            <p className="text-xs text-gray-500">
+              Fields marked with * are required. This updates the shared event
+              for everyone.
+            </p>
+          </form>
+        ) : (
+          <EventDetails id={event._id} />
+        )}
+      </div>
+    </section>
+  );
+}

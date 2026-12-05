@@ -9,6 +9,7 @@ import {
     CalendarX,
     RefreshCw,
 } from "lucide-react";
+import { upcomingEvents } from "@/lib/event-sort";
 import EventCard from "./EventCard";
 
 const SKELETONS = [0, 1, 2, 3, 4, 5];
@@ -27,7 +28,10 @@ const UpcomingEvents = () => {
                 if (!res.ok) throw new Error(`Request failed: ${res.status}`);
                 const data = await res.json();
                 if (cancelled) return;
-                setEvents(Array.isArray(data) ? data : []);
+                // Express returns insertion order; filter past events and
+                // sort soonest-first. Home shows the next 6 ("Recent
+                // Upcoming Events").
+                setEvents(upcomingEvents(data, { limit: 6 }));
                 setStatus("ready");
             })
             .catch(() => {
