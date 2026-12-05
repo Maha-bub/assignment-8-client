@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
 export default async function EventDetailsPage({ params }) {
   const { id } = await params;
 
- 
+
   if (!ObjectId.isValid(id)) notFound();
 
   return <EventDetails id={id} />;

@@ -1,26 +1,18 @@
+import { getAuthUser } from "@/lib/api-auth";
 import { getDb } from "@/lib/db";
-import { auth } from "@/lib/auth";
 
 // Events the current user has joined, sorted by event date (latest first).
 // The /joined page is proxy-gated, but this handler re-validates itself —
 // API routes are never trusted on the client's word alone.
 export async function GET(request) {
   try {
-    // Real session validation. NOTE: accessing request.headers is what tells
-    // Next this route can't be prerendered — that internal "bail out" signal
-    // must propagate, so only genuine session errors are swallowed here.
-    let session;
-    try {
-      session = await auth.api.getSession({ headers: request.headers });
-    } catch (error) {
-      if (String(error?.message).includes("bail out of prerendering")) {
-        throw error;
-      }
-      console.error("[/api/my-events] session lookup failed:", error.message);
-      session = null;
-    }
+    // Real authentication: session cookie or JWT Bearer token. NOTE:
+    // accessing request.headers is what tells Next this route can't be
+    // prerendered — that internal "bail out" signal must propagate, so only
+    // genuine auth errors are swallowed inside getAuthUser().
+    const user = await getAuthUser(request);
 
-    if (!session?.user) {
+    if (!user) {
       return Response.json({ message: "Sign in to view joined events" }, { status: 401 });
     }
 
@@ -28,7 +20,7 @@ export async function GET(request) {
 
     const registrations = await db
       .collection("event_registrations")
-      .find({ userId: session.user.id })
+      .find({ userId: user.id })
       .toArray();
 
     if (registrations.length === 0) {

@@ -209,11 +209,11 @@ const EventDetails = ({ id }) => {
     const date = parseDate(event.date);
     const fullDate = date
         ? date.toLocaleDateString("en", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-          })
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+        })
         : event.date || "Date TBA";
     const month = date ? date.toLocaleDateString("en", { month: "short" }) : "";
     const day = date ? String(date.getDate()) : "";

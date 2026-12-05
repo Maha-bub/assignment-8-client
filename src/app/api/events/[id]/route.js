@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { auth } from "@/lib/auth";
+import { getAuthUser } from "@/lib/api-auth";
 import { getDb } from "@/lib/db";
 
 function json(data, status = 200) {
@@ -8,21 +8,6 @@ function json(data, status = 200) {
 
 function serializeEvent({ _id, ...event }) {
   return { ...event, _id: _id.toString() };
-}
-
-// Real server-side session validation (never trust cookie presence alone).
-// DB unreachable -> null -> treated as signed out instead of a 500.
-async function currentSession(request) {
-  try {
-    return await auth.api.getSession({ headers: request.headers });
-  } catch (error) {
-    // Next's internal prerender-bailout signal must propagate.
-    if (String(error?.message).includes("bail out of prerendering")) {
-      throw error;
-    }
-    console.error("[/api/events/[id]] session lookup failed:", error.message);
-    return null;
-  }
 }
 
 // Keep the same validation the create form uses, but allow past dates so an
@@ -137,8 +122,8 @@ export async function PUT(request, { params }) {
       return json({ message: "Event not found" }, 404);
     }
 
-    const session = await currentSession(request);
-    if (!session?.user) {
+    const user = await getAuthUser(request);
+    if (!user) {
       return json({ message: "Sign in to edit this event" }, 401);
     }
 
@@ -147,7 +132,7 @@ export async function PUT(request, { params }) {
 
     const registration = await db.collection("event_registrations").findOne({
       eventId: eventObjectId,
-      userId: session.user.id,
+      userId: user.id,
     });
     if (!registration) {
       return json({ message: "You can only edit events you have joined" }, 403);

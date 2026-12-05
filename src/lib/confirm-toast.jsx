@@ -4,9 +4,6 @@ import toast from "react-hot-toast";
 
 let nextId = 0;
 
-// Promise-based confirmation rendered as a react-hot-toast custom toast, so
-// destructive actions (leaving an event) use the same notification system as
-// the rest of the app instead of a native window.confirm().
 export default function confirmAction({
   title,
   description,
