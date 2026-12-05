@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { EVENT_CATEGORIES } from "@/lib/event-categories";
+import confirmAction from "@/lib/confirm-toast";
 import EventDetails from "./EventDetails";
 
 function initialForm(event) {
@@ -119,7 +120,10 @@ export default function UpdateEvent({ event }) {
 
     const validationErrors = validateForm(form);
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+    if (Object.keys(validationErrors).length > 0) {
+      toast.error(Object.values(validationErrors)[0]);
+      return;
+    }
 
     setSaving(true);
     setError("");
@@ -161,13 +165,13 @@ export default function UpdateEvent({ event }) {
   }
 
   async function handleLeave() {
-    if (
-      !confirm(
-        "Remove this event from your manage list? It will stay for other users."
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirmAction({
+      title: "Leave this event?",
+      description:
+        "It will be removed from your manage list but stays available for everyone else.",
+      confirmLabel: "Leave event",
+    });
+    if (!confirmed) return;
 
     setLeaving(true);
     setError("");

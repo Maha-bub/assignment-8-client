@@ -45,6 +45,15 @@ export default function RootLayout({ children }) {
                 secondary: "#fff",
               },
             },
+            error: {
+              style: {
+                border: "1px solid #f43f5e",
+              },
+              iconTheme: {
+                primary: "#f43f5e",
+                secondary: "#fff",
+              },
+            },
           }}
         />
         <Footer></Footer>

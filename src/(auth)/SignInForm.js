@@ -7,6 +7,7 @@ import { authClient } from "@/lib/auth-clients";
 import { safeNext, providerError } from "@/lib/safe-next";
 import { Button } from "@heroui/react";
 import { FcGoogle } from "react-icons/fc";
+import toast from "react-hot-toast";
 
 const inputClasses =
   "w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:border-gray-700 dark:text-gray-100";
@@ -21,8 +22,20 @@ export default function SignInForm({ registered = false }) {
   // OAuth failures come back as ?error=... — surface them in the alert box.
   useEffect(() => {
     const providerMessage = providerError();
-    if (providerMessage) setError(providerMessage);
+    if (providerMessage) {
+      setError(providerMessage);
+      toast.error(providerMessage, { id: "provider-error" });
+    }
   }, []);
+
+  // Arriving from a successful sign-up — confirm it with a toast too.
+  useEffect(() => {
+    if (registered) {
+      toast.success("Account created — sign in to continue", {
+        id: "registered",
+      });
+    }
+  }, [registered]);
 
   // Already signed in? Continue to the page they wanted (or home).
   useEffect(() => {
@@ -43,7 +56,9 @@ export default function SignInForm({ registered = false }) {
     // 3. validate by iterating entries
     for (const [key, value] of formData.entries()) {
       if (!String(value).trim()) {
-        setError(`${key} is required`);
+        const message = `${key.charAt(0).toUpperCase()}${key.slice(1)} is required`;
+        setError(message);
+        toast.error(message);
         return;
       }
     }
@@ -59,11 +74,14 @@ export default function SignInForm({ registered = false }) {
     setLoading(false);
 
     if (error) {
-      setError(error.message || "Invalid email or password.");
+      const message = error.message || "Invalid email or password.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
     form.reset();
+    toast.success("Signed in successfully");
     router.push(safeNext());
   }
   async function handleGoogleSignIn() {
@@ -81,10 +99,15 @@ export default function SignInForm({ registered = false }) {
       });
 
       if (error) {
-        setError(error.message || "Google sign-in failed. Please try again.");
+        const message =
+          error.message || "Google sign-in failed. Please try again.";
+        setError(message);
+        toast.error(message);
       }
     } catch (err) {
-      setError(err.message || "Google sign-in failed. Please try again.");
+      const message = err.message || "Google sign-in failed. Please try again.";
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false); // harmless on success — the page is navigating away
     }

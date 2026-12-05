@@ -15,6 +15,7 @@ import {
 
 import { authClient } from "@/lib/auth-clients";
 import Image from "next/image";
+import toast from "react-hot-toast";
 
 const USER_MENU_LINKS = [
   {
@@ -84,17 +85,23 @@ export default function UserMenu() {
     try {
       setLoading(true);
 
-      await authClient.signOut({
+      const { error } = await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
             setMenuOpen(false);
+            toast.success("Signed out");
             router.push("/");
             router.refresh();
           },
         },
       });
+
+      if (error) {
+        toast.error(error.message || "Could not sign out. Please try again.");
+      }
     } catch (error) {
       console.error("Sign out failed:", error);
+      toast.error("Could not sign out. Please try again.");
     } finally {
       setLoading(false);
     }

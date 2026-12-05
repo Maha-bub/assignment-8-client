@@ -7,6 +7,7 @@ import { Alert, Button, Input, Label, TextField } from "@heroui/react";
 import { authClient } from "@/lib/auth-clients";
 import { safeNext, providerError } from "@/lib/safe-next";
 import { FcGoogle } from "react-icons/fc";
+import toast from "react-hot-toast";
 
 const FIELD_LABELS = {
   name: "Name",
@@ -34,8 +35,17 @@ export default function SignUpForm() {
   // OAuth failures come back as ?error=... — surface them in the alert box.
   useEffect(() => {
     const providerMessage = providerError();
-    if (providerMessage) setError(providerMessage);
+    if (providerMessage) {
+      setError(providerMessage);
+      toast.error(providerMessage, { id: "provider-error" });
+    }
   }, []);
+
+  // Inline alert + toast, so the same message reaches the user both ways.
+  function fail(message) {
+    setError(message);
+    toast.error(message);
+  }
 
   // Live preview as soon as the pasted value is a valid http(s) URL
   function handleImageChange(e) {
@@ -55,21 +65,21 @@ export default function SignUpForm() {
     // 3. validate by iterating entries
     for (const [key, value] of formData.entries()) {
       if (typeof value === "string" && !value.trim()) {
-        setError(`${FIELD_LABELS[key] || key} is required`);
+        fail(`${FIELD_LABELS[key] || key} is required`);
         return;
       }
     }
     if (String(values.password).length < 8) {
-      setError("Password must be at least 8 characters");
+      fail("Password must be at least 8 characters");
       return;
     }
     if (values.password !== values.confirmPassword) {
-      setError("Passwords do not match");
+      fail("Passwords do not match");
       return;
     }
 
     if (!isValidImageUrl(String(values.image).trim())) {
-      setError("Profile image link must be a valid http(s) URL");
+      fail("Profile image link must be a valid http(s) URL");
       return;
     }
 
@@ -85,16 +95,21 @@ export default function SignUpForm() {
       });
 
       if (error) {
-        setError(error.message || "Something went wrong. Please try again.");
+        fail(error.message || "Something went wrong. Please try again.");
         return;
       }
 
       setImagePreview(null);
       form.reset();
+      // Same id as SignInForm's toast so the message isn't duplicated when the
+      // sign-in page picks it up after this redirect.
+      toast.success("Account created — sign in to continue", {
+        id: "registered",
+      });
       // autoSignIn is disabled — send the user to sign in with their new account
       router.push("/auth/signin?registered=1");
     } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
+      fail(err.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -115,10 +130,10 @@ export default function SignUpForm() {
       });
 
       if (error) {
-        setError(error.message || "Google sign-up failed. Please try again.");
+        fail(error.message || "Google sign-up failed. Please try again.");
       }
     } catch (err) {
-      setError(err.message || "Google sign-up failed. Please try again.");
+      fail(err.message || "Google sign-up failed. Please try again.");
     } finally {
       setLoading(false); // harmless on success — the page is navigating away
     }

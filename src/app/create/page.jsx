@@ -15,6 +15,7 @@ import {
     Loader2,
 } from "lucide-react";
 import { EVENT_CATEGORIES } from "@/lib/event-categories";
+import toast from "react-hot-toast";
 
 const initialErrors = {};
 
@@ -26,7 +27,6 @@ export default function CreateEventForm() {
 
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState(initialErrors);
-    const [success, setSuccess] = useState("");
     const [serverError, setServerError] = useState("");
 
     const validateForm = (data) => {
@@ -87,7 +87,6 @@ export default function CreateEventForm() {
         const form = event.currentTarget;
 
         setErrors({});
-        setSuccess("");
         setServerError("");
 
         // Collect all form entries
@@ -100,6 +99,7 @@ export default function CreateEventForm() {
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
+            toast.error(Object.values(validationErrors)[0]);
             return;
         }
 
@@ -133,9 +133,11 @@ export default function CreateEventForm() {
 
             // Reset form and go to the home page, where Upcoming Events lives
             form.reset();
+            toast.success("Event created successfully");
             router.push("/");
         } catch (error) {
             setServerError(error.message || "Something went wrong");
+            toast.error(error.message || "Could not create the event");
         } finally {
             setLoading(false);
         }
@@ -347,12 +349,6 @@ export default function CreateEventForm() {
                         </div>
 
                         {/* Feedback */}
-                        {success && (
-                            <p className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-400">
-                                {success}
-                            </p>
-                        )}
-
                         {serverError && (
                             <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
                                 {serverError}

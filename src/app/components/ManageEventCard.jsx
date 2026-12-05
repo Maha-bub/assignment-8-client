@@ -12,6 +12,7 @@ import {
   Pencil,
   UserMinus,
 } from "lucide-react";
+import confirmAction from "@/lib/confirm-toast";
 
 function formatDate(value) {
   if (!value) return "Date TBA";
@@ -38,13 +39,13 @@ export default function ManageEventCard({ event, onLeft }) {
   const location = event.location || "Location TBA";
 
   async function handleLeave() {
-    if (
-      !confirm(
-        "Remove this event from your manage list? It will stay for other users."
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirmAction({
+      title: "Leave this event?",
+      description:
+        "It will be removed from your manage list but stays available for everyone else.",
+      confirmLabel: "Leave event",
+    });
+    if (!confirmed) return;
 
     setLeaving(true);
     try {

@@ -7,6 +7,7 @@ import {
     ArrowRight,
     CalendarDays,
     CalendarX,
+    Plus,
     RefreshCw,
 } from "lucide-react";
 import { upcomingEvents } from "@/lib/event-sort";
@@ -56,23 +57,37 @@ const UpcomingEvents = () => {
 
             <div className="relative mx-auto max-w-7xl">
                 {/* Section Heading */}
-                <div className="mx-auto mb-14 max-w-2xl text-center">
-                    <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-4 py-2 text-sm font-medium text-emerald-300">
-                        <CalendarDays size={16} />
-                        Coming Up Next
+                <div className="mb-14 grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_auto]">
+                    {/* Left Column */}
+                    <div className="max-w-2xl text-center md:text-left">
+                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-4 py-2 text-sm font-medium text-emerald-300">
+                            <CalendarDays size={16} />
+                            Coming Up Next
+                        </div>
+
+                        <h2 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+                            Recent Upcoming
+                            <span className="mt-2 block bg-linear-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
+                                Events
+                            </span>
+                        </h2>
+
+                        <p className="mt-5 text-sm leading-7 text-gray-400 sm:text-base">
+                            The next events on our calendar — grab your spot before
+                            they fill up and be part of something meaningful.
+                        </p>
                     </div>
 
-                    <h2 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
-                        Recent Upcoming
-                        <span className="mt-2 block bg-linear-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
-                            Events
-                        </span>
-                    </h2>
-
-                    <p className="mt-5 text-sm leading-7 text-gray-400 sm:text-base">
-                        The next events on our calendar — grab your spot before
-                        they fill up and be part of something meaningful.
-                    </p>
+                    {/* Right Column */}
+                    <div className="flex justify-center md:justify-end">
+                        <Link
+                            href="/create"
+                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-6 py-3.5 font-semibold text-[#071a16] shadow-lg shadow-emerald-500/10 transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-300"
+                        >
+                            <Plus size={20} />
+                            Create New Event
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Error state */}
@@ -120,22 +135,22 @@ const UpcomingEvents = () => {
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {status === "loading"
                             ? SKELETONS.map((index) => (
-                                  <div
-                                      key={index}
-                                      className="animate-pulse overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]"
-                                  >
-                                      <div className="aspect-16/10 bg-white/6" />
-                                      <div className="space-y-3 p-6">
-                                          <div className="h-5 w-3/4 rounded bg-white/8" />
-                                          <div className="h-3 w-1/2 rounded bg-white/6" />
-                                          <div className="h-3 w-full rounded bg-white/6" />
-                                          <div className="h-3 w-5/6 rounded bg-white/6" />
-                                      </div>
-                                  </div>
-                              ))
+                                <div
+                                    key={index}
+                                    className="animate-pulse overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]"
+                                >
+                                    <div className="aspect-16/10 bg-white/6" />
+                                    <div className="space-y-3 p-6">
+                                        <div className="h-5 w-3/4 rounded bg-white/8" />
+                                        <div className="h-3 w-1/2 rounded bg-white/6" />
+                                        <div className="h-3 w-full rounded bg-white/6" />
+                                        <div className="h-3 w-5/6 rounded bg-white/6" />
+                                    </div>
+                                </div>
+                            ))
                             : events.map((event) => (
-                                  <EventCard key={event._id} event={event} />
-                              ))}
+                                <EventCard key={event._id} event={event} />
+                            ))}
                     </div>
                 )}
 

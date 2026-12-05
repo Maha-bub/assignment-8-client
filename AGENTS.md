@@ -75,7 +75,7 @@ Next.js 16.5 App Router app (`assignment-8-client`) — a social/volunteer event
 
 - FormData pattern: capture `const form = e.currentTarget` and `new FormData(form)` synchronously before any `await` → `Object.fromEntries(...)` → validate → submit → `form.reset()` after the await.
 - Create/auth forms use that FormData pattern; the manage edit form (`UpdateEvent`) uses controlled state so it can prefill existing values.
-- `<Toaster>` is already mounted in `src/app/layout.js`; use `react-hot-toast`, don't add another toast/portal system.
+- `<Toaster>` is already mounted in `src/app/layout.js`; use `react-hot-toast`, don't add another toast/portal system. Auth and every mutation (create/update/join/leave/sign-out) show `toast.success`/`toast.error`; destructive "Leave Event" confirmations use `confirmAction` from `src/lib/confirm-toast.jsx` (a custom toast) instead of `window.confirm`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
