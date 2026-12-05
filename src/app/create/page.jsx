@@ -15,6 +15,7 @@ import {
     Loader2,
 } from "lucide-react";
 import { EVENT_CATEGORIES } from "@/lib/event-categories";
+import { EXTERNAL_API_URL } from "@/lib/external-api";
 import toast from "react-hot-toast";
 
 const initialErrors = {};
@@ -116,7 +117,7 @@ export default function CreateEventForm() {
         try {
             setLoading(true);
 
-            const response = await fetch("http://localhost:5000/event", {
+            const response = await fetch(`${EXTERNAL_API_URL}/event`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -136,8 +137,11 @@ export default function CreateEventForm() {
             toast.success("Event created successfully");
             router.push("/");
         } catch (error) {
-            setServerError(error.message || "Something went wrong");
-            toast.error(error.message || "Could not create the event");
+            const message = error instanceof TypeError
+                ? "Could not reach the events API. Make sure the Express server is running and NEXT_PUBLIC_API_URL points to it."
+                : error.message || "Something went wrong";
+            setServerError(message);
+            toast.error(message);
         } finally {
             setLoading(false);
         }

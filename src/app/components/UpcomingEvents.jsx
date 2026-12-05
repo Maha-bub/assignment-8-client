@@ -11,6 +11,7 @@ import {
     RefreshCw,
 } from "lucide-react";
 import { upcomingEvents } from "@/lib/event-sort";
+import { EXTERNAL_API_URL } from "@/lib/external-api";
 import EventCard from "./EventCard";
 
 const SKELETONS = [0, 1, 2, 3, 4, 5];
@@ -24,7 +25,7 @@ const UpcomingEvents = () => {
     useEffect(() => {
         let cancelled = false;
 
-        fetch("http://localhost:5000/event")
+        fetch(`${EXTERNAL_API_URL}/event`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(`Request failed: ${res.status}`);
                 const data = await res.json();
