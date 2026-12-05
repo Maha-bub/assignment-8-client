@@ -46,8 +46,7 @@ const EventCard = ({ event }) => {
     // Adjust according to your actual database field.
     const eventId = event._id || event.id;
 
-    // Past event (date-only string comparison — matches the "YYYY-MM-DD"
-    // contract). Home never shows past events; /events and /joined might.
+    
     const today = new Date().toISOString().slice(0, 10);
     const isPast = Boolean(event.date) && String(event.date).slice(0, 10) < today;
 

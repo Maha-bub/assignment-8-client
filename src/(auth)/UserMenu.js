@@ -66,12 +66,6 @@ export default function UserMenu() {
   if (!session) {
     return (
       <div className="flex items-center gap-2">
-        <Link
-          href="/auth/signup"
-          className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-emerald-500/10"
-        >
-          Sign up
-        </Link>
 
         <Link
           href="/auth/signin"

@@ -4,19 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-clients";
+import { safeNext, providerError } from "@/lib/safe-next";
 import { Button } from "@heroui/react";
-import { Icon } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
 const inputClasses =
   "w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:border-gray-700 dark:text-gray-100";
-
-
-function safeNext() {
-  const next = new URLSearchParams(window.location.search).get("next");
-  // Require a same-site path: blocks "//evil.com" and absolute URLs.
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-}
 
 export default function SignInForm({ registered = false }) {
   const router = useRouter();
@@ -24,6 +17,12 @@ export default function SignInForm({ registered = false }) {
   const [loading, setLoading] = useState(false);
 
   const { data: session } = authClient.useSession();
+
+  // OAuth failures come back as ?error=... — surface them in the alert box.
+  useEffect(() => {
+    const providerMessage = providerError();
+    if (providerMessage) setError(providerMessage);
+  }, []);
 
   // Already signed in? Continue to the page they wanted (or home).
   useEffect(() => {
@@ -67,22 +66,29 @@ export default function SignInForm({ registered = false }) {
     form.reset();
     router.push(safeNext());
   }
-  const handleGoogleSignIn = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  async function handleGoogleSignIn() {
+    setLoading(true);
+    setError(null);
 
-      await authClient.signIn.social({
+    try {
+      // Success -> the better-auth client auto-navigates to Google's consent
+      // screen (redirect fetch-plugin); failure -> returns { error }.
+      const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: safeNext(),
+        // Return to this exact URL (next param included) on provider failure.
+        errorCallbackURL: `/auth/signin${window.location.search}`,
       });
 
-    } catch (error) {
-      console.error("Google Sign In Error:", error);
-      setError(error.message || "Google sign-in failed.");
-      setLoading(false);
+      if (error) {
+        setError(error.message || "Google sign-in failed. Please try again.");
+      }
+    } catch (err) {
+      setError(err.message || "Google sign-in failed. Please try again.");
+    } finally {
+      setLoading(false); // harmless on success — the page is navigating away
     }
-  };
+  }
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
@@ -126,7 +132,7 @@ export default function SignInForm({ registered = false }) {
             <input
               type="email"
               name="email"
-              placeholder="jane@example.com"
+              placeholder="Enter your email"
               autoComplete="email"
               className={inputClasses}
             />
@@ -139,7 +145,7 @@ export default function SignInForm({ registered = false }) {
             <input
               type="password"
               name="password"
-              placeholder="Your password"
+              placeholder="Enter your password"
               autoComplete="current-password"
               className={inputClasses}
             />
@@ -154,21 +160,19 @@ export default function SignInForm({ registered = false }) {
           </button>
           <div className="flex items-center gap-2 my-2">
             <div className="flex-1 h-px bg-gray-300"></div>
-            <span className="text-sm text-gray-500">অথবা</span>
+            <span className="text-sm text-gray-500">OR</span>
             <div className="flex-1 h-px bg-gray-300"></div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 w-full max-w-md m-auto gap-3">
-            <Button
-              type="button"
-              onPress={handleGoogleSignIn}
-              isDisabled={loading}
-              className="w-full flex items-center justify-center gap-2"
-              variant="tertiary"
-            >
-              <FcGoogle size={20} />
-              Sign in with Google
-            </Button>
-          </div>
+          <Button
+            type="button"
+            onPress={handleGoogleSignIn}
+            isDisabled={loading}
+            fullWidth
+            variant="tertiary"
+          >
+            <FcGoogle size={20} />
+            Sign in with Google
+          </Button>
         </form>
       </div>
     </div>

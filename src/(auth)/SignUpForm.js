@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Input, Label, TextField } from "@heroui/react";
 import { authClient } from "@/lib/auth-clients";
-import { Icon } from "lucide-react";
+import { safeNext, providerError } from "@/lib/safe-next";
 import { FcGoogle } from "react-icons/fc";
 
 const FIELD_LABELS = {
@@ -30,6 +30,12 @@ export default function SignUpForm() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
+
+  // OAuth failures come back as ?error=... — surface them in the alert box.
+  useEffect(() => {
+    const providerMessage = providerError();
+    if (providerMessage) setError(providerMessage);
+  }, []);
 
   // Live preview as soon as the pasted value is a valid http(s) URL
   function handleImageChange(e) {
@@ -93,22 +99,30 @@ export default function SignUpForm() {
       setLoading(false);
     }
   }
-  const handleGoogleSignIn = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  async function handleGoogleSignIn() {
+    setLoading(true);
+    setError(null);
 
-      await authClient.signIn.social({
+    try {
+      // Success -> the better-auth client auto-navigates to Google's consent
+      // screen (redirect fetch-plugin); failure -> returns { error }.
+      const { error } = await authClient.signIn.social({
         provider: "google",
+        requestSignUp: true, // this is the sign-up page: explicit intent
         callbackURL: safeNext(),
+        // Return to this exact URL (next param included) on provider failure.
+        errorCallbackURL: `/auth/signup${window.location.search}`,
       });
 
-    } catch (error) {
-      console.error("Google Sign In Error:", error);
-      setError(error.message || "Google sign-in failed.");
-      setLoading(false);
+      if (error) {
+        setError(error.message || "Google sign-up failed. Please try again.");
+      }
+    } catch (err) {
+      setError(err.message || "Google sign-up failed. Please try again.");
+    } finally {
+      setLoading(false); // harmless on success — the page is navigating away
     }
-  };
+  }
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
@@ -138,14 +152,14 @@ export default function SignUpForm() {
 
           <TextField name="name" isRequired fullWidth>
             <Label>Name</Label>
-            <Input type="text" placeholder="Jane Doe" autoComplete="name" />
+            <Input type="text" placeholder="Enter your name" autoComplete="name" />
           </TextField>
 
           <TextField name="email" isRequired fullWidth>
             <Label>Email</Label>
             <Input
               type="email"
-              placeholder="jane@example.com"
+              placeholder="Enter your email"
               autoComplete="email"
             />
           </TextField>
@@ -174,7 +188,7 @@ export default function SignUpForm() {
               <Label>Profile image link</Label>
               <Input
                 type="url"
-                placeholder="https://example.com/avatar.jpg"
+                placeholder="Enter a valid image link"
                 autoComplete="url"
                 onChange={handleImageChange}
               />
@@ -210,18 +224,16 @@ export default function SignUpForm() {
             <span className="text-sm text-gray-500">অথবা</span>
             <div className="flex-1 h-px bg-gray-300"></div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 w-full max-w-md m-auto gap-3">
-            <Button
-              type="button"
-              onPress={handleGoogleSignIn}
-              isDisabled={loading}
-              className="w-full flex items-center justify-center gap-2"
-              variant="tertiary"
-            >
-              <FcGoogle size={20} />
-              Sign in with Google
-            </Button>
-          </div>
+          <Button
+            type="button"
+            onPress={handleGoogleSignIn}
+            isDisabled={loading}
+            fullWidth
+            variant="tertiary"
+          >
+            <FcGoogle size={20} />
+            Sign up with Google
+          </Button>
         </form>
       </div>
     </div>
