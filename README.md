@@ -1,36 +1,169 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Social Events — Volunteer Event Platform
+
+A social/volunteer events platform where people can discover upcoming community events, join them, create their own, and manage the events they have joined.
+
+> Frontend repo: `assignment-8-client` · Companion API: [`Maha-bub/server`](https://github.com/Maha-bub/server)
+
+## Project Description
+
+Social Events is a full-stack web application built with **Next.js 16 (App Router)**, **Better Auth**, **MongoDB Atlas**, **HeroUI v3** and **Tailwind CSS v4**. Visitors can browse and join volunteer events, signed-in users can create events through the companion Express API, and every user gets a personal manage list containing only the events they joined — with full editing and a "leave event" action.
+
+## Key Features
+
+- 🔎 **Browse upcoming events** — the home section shows the next 6 upcoming events; `/events` lists all upcoming events, hiding past dates and sorting soonest-first (date, then time).
+- 📅 **Event details** — image, category, date/time, location, description and volunteer count.
+- ✅ **Join events** — one click, idempotent, stored per user in `event_registrations`.
+- ➕ **Create events** — full form with validation (title, image URL, category, date, time, location, description, volunteers needed).
+- 🛠️ **Manage joined events** — a personal list (`/manage`) showing only the signed-in user's joined events.
+- ✏️ **Edit events** — prefilled editor for every create field; authorization is re-checked server-side against the user's registration.
+- 🚪 **Leave events** — removes only the current user's registration; the event stays available for everyone else. Uses a styled hot-toast confirmation instead of `window.confirm`.
+- 🔐 **Authentication** — email/password + Google OAuth via Better Auth; protected routes via `src/proxy.js`.
+- 🔔 **Toast feedback everywhere** — sign in/up/out, create, update, join, leave, validation and errors all use `react-hot-toast`.
+- 📱 **Responsive UI** — dark, emerald-themed design with HeroUI + Tailwind CSS v4, plus skeletons and empty/error states.
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16.5 (App Router, Turbopack, Cache Components) |
+| UI | React 19, HeroUI v3, Tailwind CSS v4, lucide-react, react-icons |
+| Auth | Better Auth 1.7 (email/password + Google), MongoDB adapter |
+| Database | MongoDB Atlas (`social-events` database) |
+| Notifications | react-hot-toast |
+| Companion API | Express 5 + MongoDB (event listing and creation) |
+
+## Project Structure
+
+```
+src/
+├── (auth)/                 # Sign in / sign up forms + user menu
+├── app/
+│   ├── api/                # In-app route handlers (events, join, my-events, auth)
+│   ├── auth/               # /auth/signin, /auth/signup pages
+│   ├── components/         # Shared UI (EventCard, EventDetails, UpdateEvent, ...)
+│   ├── create/             # Create event page
+│   ├── events/             # Event list + details pages
+│   ├── joined/             # Joined events page
+│   ├── manage/             # Manage list + /manage/[id] edit page
+│   └── layout.js           # Root layout + <Toaster>
+├── lib/                    # auth, db, auth client, helpers
+└── proxy.js                # Route guard for protected pages
+```
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- **Node.js 20.9+** (22 LTS recommended) and **npm**
+- A **MongoDB Atlas** connection string (no local `mongod` needed)
+- **Google OAuth credentials** (required only for Google sign-in)
+- The **companion Express API** running on `http://localhost:5000`
+
+### 1. Clone the repositories
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# frontend
+git clone https://github.com/Maha-bub/assignment-8-client.git
+cd assignment-8-client
+
+# companion API (separate terminal)
+git clone https://github.com/Maha-bub/server.git
+cd server
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Install dependencies
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+# in assignment-8-client
+npm install
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# in server
+npm install
+```
 
-## Learn More
+### 3. Configure environment variables
 
-To learn more about Next.js, take a look at the following resources:
+Create `assignment-8-client/.env`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+BETTER_AUTH_SECRET=your-random-secret
+BETTER_AUTH_URL=http://localhost:3000
+MONGODB_DATABASE_URI=mongodb+srv://<user>:<password>@<cluster>/...
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Create `server/.env`:
 
-## Deploy on Vercel
+```env
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/...
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Generate a secret with `openssl rand -base64 32` (or any long random string).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+In the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), add this authorized redirect URI:
+
+```
+http://localhost:3000/api/auth/callback/google
+```
+
+### 4. Start the API
+
+```bash
+cd server
+node index.js        # http://localhost:5000
+```
+
+### 5. Start the frontend
+
+```bash
+cd assignment-8-client
+npm run dev          # http://localhost:3000
+```
+
+Open **http://localhost:3000**.
+
+### Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js dev server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+
+> **Windows PowerShell:** if `npm` fails with "running scripts is disabled on this system", use `npm.cmd run dev` (or `npm.cmd install`).
+
+## Routes
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/` | Public | Hero, features, next 6 upcoming events |
+| `/events` | Public | All upcoming events |
+| `/events/[id]` | Public | Event details + join |
+| `/create` | Signed in | Create an event (Express API) |
+| `/manage` | Signed in | Events you joined |
+| `/manage/[id]` | Signed in + joined | Edit an event |
+| `/joined` | Signed in | Your joined events |
+| `/auth/signin`, `/auth/signup` | Public | Authentication |
+
+## Data Flow Notes
+
+- Public lists (`/`, `/events`) and event creation call the Express API at `http://localhost:5000`.
+- Details, join, joined-events, edit and leave use in-app Next.js API routes + MongoDB:
+  - `GET /api/events/[id]` — event details
+  - `GET`/`POST`/`DELETE /api/events/[id]/join` — join status, join, leave
+  - `PUT /api/events/[id]` — edit (session + joined-registration check)
+  - `GET /api/my-events` — the signed-in user's joined events
+- All data lives in the **`social-events`** database; authorization always filters by `userId`.
+
+## Troubleshooting
+
+- **No events on the home page** — make sure the Express API is running on port 5000.
+- **Auth errors / cannot sign in** — verify `MONGODB_DATABASE_URI` is reachable and `BETTER_AUTH_URL` matches the URL you open.
+- **Google sign-in fails** — confirm the redirect URI above is registered and the client ID/secret match.
+- **`/manage/[id]` shows 404** — you can only edit events you have joined.
+
+## License
+
+Educational project — no license specified.
