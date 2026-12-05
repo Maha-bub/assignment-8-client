@@ -144,36 +144,36 @@ export default function CreateEventForm() {
     };
 
     const inputClass = (field) =>
-        `w-full rounded-xl border bg-[#0d211c] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-emerald-500 ${errors[field] ? "border-red-500" : "border-white/10"
+        `w-full rounded-xl border bg-muted px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-emerald-500 ${errors[field] ? "border-red-500" : "border-border"
         }`;
 
     return (
-        <section className="min-h-screen bg-[#071a16] px-4 py-12 sm:px-6 lg:px-8">
+        <section className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl">
 
                 {/* Heading */}
                 <div className="mb-8 text-center">
-                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400">
+                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                         <CalendarPlus size={28} />
                     </div>
 
-                    <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                    <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
                         Create an Event
                     </h1>
 
-                    <p className="mt-3 text-sm text-gray-400 sm:text-base">
+                    <p className="mt-3 text-sm text-muted-foreground sm:text-base">
                         Bring people together and make a positive impact in your community.
                     </p>
                 </div>
 
                 {/* Form Card */}
-                <div className="rounded-2xl border border-white/10 bg-[#0b201a] p-5 shadow-xl sm:p-8">
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-8">
                     <form onSubmit={handleSubmit} noValidate className="space-y-6">
 
                         {/* Event Title */}
                         <div>
-                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                <CalendarPlus size={16} className="text-emerald-400" />
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                <CalendarPlus size={16} className="text-emerald-600 dark:text-emerald-400" />
                                 Event Title <span className="text-red-400">*</span>
                             </label>
 
@@ -192,8 +192,8 @@ export default function CreateEventForm() {
 
                         {/* Image Link */}
                         <div>
-                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                <ImageIcon size={16} className="text-emerald-400" />
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                <ImageIcon size={16} className="text-emerald-600 dark:text-emerald-400" />
                                 Event Image Link <span className="text-red-400">*</span>
                             </label>
 
@@ -215,8 +215,8 @@ export default function CreateEventForm() {
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
 
                             <div>
-                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                    <Tag size={16} className="text-emerald-400" />
+                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                    <Tag size={16} className="text-emerald-600 dark:text-emerald-400" />
                                     Event Category <span className="text-red-400">*</span>
                                 </label>
 
@@ -244,8 +244,8 @@ export default function CreateEventForm() {
                             </div>
 
                             <div>
-                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                    <Users size={16} className="text-emerald-400" />
+                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                    <Users size={16} className="text-emerald-600 dark:text-emerald-400" />
                                     Need Volunteers <span className="text-red-400">*</span>
                                 </label>
 
@@ -269,8 +269,8 @@ export default function CreateEventForm() {
                         {/* Date & Time */}
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                             <div>
-                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                    <CalendarDays size={16} className="text-emerald-400" />
+                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                    <CalendarDays size={16} className="text-emerald-600 dark:text-emerald-400" />
                                     Event Date <span className="text-red-400">*</span>
                                 </label>
 
@@ -290,8 +290,8 @@ export default function CreateEventForm() {
                             </div>
 
                             <div>
-                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                    <Clock size={16} className="text-emerald-400" />
+                                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                    <Clock size={16} className="text-emerald-600 dark:text-emerald-400" />
                                     Event Time
                                 </label>
 
@@ -306,8 +306,8 @@ export default function CreateEventForm() {
 
                         {/* Location */}
                         <div>
-                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                <MapPin size={16} className="text-emerald-400" />
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                <MapPin size={16} className="text-emerald-600 dark:text-emerald-400" />
                                 Event Location <span className="text-red-400">*</span>
                             </label>
 
@@ -328,8 +328,8 @@ export default function CreateEventForm() {
 
                         {/* Description */}
                         <div>
-                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                                <FileText size={16} className="text-emerald-400" />
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                                <FileText size={16} className="text-emerald-600 dark:text-emerald-400" />
                                 Event Description <span className="text-red-400">*</span>
                             </label>
 
@@ -374,7 +374,7 @@ export default function CreateEventForm() {
                             )}
                         </button>
 
-                        <p className="text-center text-xs text-gray-500">
+                        <p className="text-center text-xs text-muted-foreground">
                             Fields marked with * are required.
                         </p>
                     </form>

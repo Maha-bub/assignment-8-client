@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import UserMenu from "@/(auth)/UserMenu";
+import ThemeToggler from "./ThemeToggler";
 
 const NAV_LINKS = [
   { href: "/events", label: "Upcoming Events" },
@@ -89,8 +90,10 @@ export default function Header() {
         {/* Column 2: Desktop Navigation */}
         <NavLinks className="hidden items-center justify-center gap-1 lg:flex" />
 
-        {/* Column 3: User Menu & Mobile Toggle */}
+        {/* Column 3: Theme, User Menu & Mobile Toggle */}
         <div className="flex items-center justify-end gap-3">
+          <ThemeToggler />
+
           <div className="hidden lg:flex">
             <UserMenu />
           </div>

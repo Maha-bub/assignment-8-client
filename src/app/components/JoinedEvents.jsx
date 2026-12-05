@@ -49,7 +49,7 @@ const JoinedEvents = () => {
     }
 
     return (
-        <section className="relative overflow-hidden bg-[#071a16] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+        <section className="relative overflow-hidden bg-background px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
             {/* Background Decorations */}
             <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-emerald-500/10 blur-[120px]" />
             <div className="pointer-events-none absolute -right-40 bottom-10 h-80 w-80 rounded-full bg-teal-500/10 blur-[120px]" />
@@ -57,19 +57,19 @@ const JoinedEvents = () => {
             <div className="relative mx-auto max-w-7xl">
                 {/* Section Heading */}
                 <div className="mx-auto mb-14 max-w-2xl text-center">
-                    <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-4 py-2 text-sm font-medium text-emerald-300">
+                    <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-4 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
                         <CalendarDays size={16} />
                         Your Events
                     </div>
 
-                    <h2 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+                    <h2 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl">
                         Joined
-                        <span className="mt-2 block bg-linear-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
+                        <span className="mt-2 block bg-linear-to-r from-emerald-500 to-teal-600 dark:from-emerald-300 dark:to-teal-400 bg-clip-text text-transparent">
                             Events
                         </span>
                     </h2>
 
-                    <p className="mt-5 text-sm leading-7 text-gray-400 sm:text-base">
+                    <p className="mt-5 text-sm leading-7 text-muted-foreground sm:text-base">
                         Everything you have signed up for, sorted by event date
                         — latest first.
                     </p>
@@ -77,13 +77,13 @@ const JoinedEvents = () => {
 
                 {/* Session expired / signed out */}
                 {status === "unauthorized" && (
-                    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.035] px-6 py-12 text-center">
-                        <CalendarX size={34} className="text-emerald-400" />
+                    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-border bg-card px-6 py-12 text-center">
+                        <CalendarX size={34} className="text-emerald-600 dark:text-emerald-400" />
                         <div>
-                            <p className="font-semibold text-white">
+                            <p className="font-semibold text-foreground">
                                 Sign in to see your events
                             </p>
-                            <p className="mt-1 text-sm text-gray-400">
+                            <p className="mt-1 text-sm text-muted-foreground">
                                 Your session ended. Sign in again to view the
                                 events you joined.
                             </p>
@@ -102,10 +102,10 @@ const JoinedEvents = () => {
                     <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-rose-400/25 bg-rose-500/5 px-6 py-10 text-center">
                         <AlertTriangle size={34} className="text-rose-400" />
                         <div>
-                            <p className="font-semibold text-white">
+                            <p className="font-semibold text-foreground">
                                 Could not load your events
                             </p>
-                            <p className="mt-1 text-sm text-gray-400">
+                            <p className="mt-1 text-sm text-muted-foreground">
                                 Something went wrong while fetching your joined
                                 events. Please try again.
                             </p>
@@ -123,13 +123,13 @@ const JoinedEvents = () => {
 
                 {/* Empty state */}
                 {status === "ready" && events.length === 0 && (
-                    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.035] px-6 py-12 text-center">
-                        <CalendarX size={34} className="text-emerald-400" />
+                    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-border bg-card px-6 py-12 text-center">
+                        <CalendarX size={34} className="text-emerald-600 dark:text-emerald-400" />
                         <div>
-                            <p className="font-semibold text-white">
+                            <p className="font-semibold text-foreground">
                                 No joined events yet
                             </p>
-                            <p className="mt-1 text-sm text-gray-400">
+                            <p className="mt-1 text-sm text-muted-foreground">
                                 Browse upcoming events and join the ones that
                                 interest you.
                             </p>
@@ -150,14 +150,14 @@ const JoinedEvents = () => {
                             ? SKELETONS.map((index) => (
                                   <div
                                       key={index}
-                                      className="animate-pulse overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]"
+                                      className="animate-pulse overflow-hidden rounded-2xl border border-border bg-card"
                                   >
-                                      <div className="aspect-16/10 bg-white/6" />
+                                      <div className="aspect-16/10 bg-muted" />
                                       <div className="space-y-3 p-6">
-                                          <div className="h-5 w-3/4 rounded bg-white/8" />
-                                          <div className="h-3 w-1/2 rounded bg-white/6" />
-                                          <div className="h-3 w-full rounded bg-white/6" />
-                                          <div className="h-3 w-5/6 rounded bg-white/6" />
+                                          <div className="h-5 w-3/4 rounded bg-muted" />
+                                          <div className="h-3 w-1/2 rounded bg-muted" />
+                                          <div className="h-3 w-full rounded bg-muted" />
+                                          <div className="h-3 w-5/6 rounded bg-muted" />
                                       </div>
                                   </div>
                               ))

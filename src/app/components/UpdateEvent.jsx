@@ -96,8 +96,8 @@ export default function UpdateEvent({ event }) {
   const [form, setForm] = useState(() => initialForm(event));
 
   const inputClass = (field) =>
-    `w-full rounded-xl border bg-[#0d211c] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-emerald-500 ${
-      errors[field] ? "border-red-500" : "border-white/10"
+    `w-full rounded-xl border bg-muted px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-emerald-500 ${
+      errors[field] ? "border-red-500" : "border-border"
     }`;
 
   function handleChange(e) {
@@ -202,13 +202,13 @@ export default function UpdateEvent({ event }) {
   }
 
   return (
-    <section className="min-h-screen bg-[#071a16] px-5 py-16 sm:px-8 lg:px-10">
+    <section className="min-h-screen bg-background px-5 py-16 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-5xl">
         {/* Header actions */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/manage"
-            className="inline-flex items-center gap-2 text-sm font-medium text-gray-400 transition hover:text-emerald-400"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-emerald-600 dark:text-emerald-400"
           >
             <ArrowLeft size={18} />
             Back to Manage
@@ -217,7 +217,7 @@ export default function UpdateEvent({ event }) {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/events/${event._id}`}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-gray-300 transition hover:border-emerald-400/40 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-emerald-400/40 hover:text-foreground"
             >
               View Event
             </Link>
@@ -226,7 +226,7 @@ export default function UpdateEvent({ event }) {
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-5 py-2.5 text-sm font-semibold text-gray-300 transition hover:border-white/30 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-foreground/30 hover:text-foreground"
               >
                 <X size={16} />
                 Cancel
@@ -246,7 +246,7 @@ export default function UpdateEvent({ event }) {
               type="button"
               onClick={handleLeave}
               disabled={leaving}
-              className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-5 py-2.5 text-sm font-semibold text-rose-400 transition hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-5 py-2.5 text-sm font-semibold text-rose-600 dark:text-rose-400 transition hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
             >
               {leaving ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -259,7 +259,7 @@ export default function UpdateEvent({ event }) {
         </div>
 
         {error && (
-          <p className="mb-4 rounded-lg border border-rose-400/25 bg-rose-500/5 px-4 py-3 text-sm text-rose-300">
+          <p className="mb-4 rounded-lg border border-rose-400/25 bg-rose-500/5 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -268,12 +268,12 @@ export default function UpdateEvent({ event }) {
           <form
             onSubmit={handleSave}
             noValidate
-            className="space-y-6 rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"
+            className="space-y-6 rounded-2xl border border-border bg-card p-6 sm:p-8"
           >
             {/* Title */}
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                <CalendarDays size={16} className="text-emerald-400" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                <CalendarDays size={16} className="text-emerald-600 dark:text-emerald-400" />
                 Event Title <span className="text-red-400">*</span>
               </label>
               <input
@@ -292,8 +292,8 @@ export default function UpdateEvent({ event }) {
 
             {/* Image */}
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                <ImageIcon size={16} className="text-emerald-400" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                <ImageIcon size={16} className="text-emerald-600 dark:text-emerald-400" />
                 Event Image Link <span className="text-red-400">*</span>
               </label>
               <input
@@ -312,8 +312,8 @@ export default function UpdateEvent({ event }) {
             {/* Category + volunteers */}
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
-                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                  <Tag size={16} className="text-emerald-400" />
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                  <Tag size={16} className="text-emerald-600 dark:text-emerald-400" />
                   Event Category <span className="text-red-400">*</span>
                 </label>
                 <select
@@ -342,8 +342,8 @@ export default function UpdateEvent({ event }) {
               </div>
 
               <div>
-                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                  <Users size={16} className="text-emerald-400" />
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                  <Users size={16} className="text-emerald-600 dark:text-emerald-400" />
                   Need Volunteers <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -367,8 +367,8 @@ export default function UpdateEvent({ event }) {
             {/* Date + time */}
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
-                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                  <CalendarDays size={16} className="text-emerald-400" />
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                  <CalendarDays size={16} className="text-emerald-600 dark:text-emerald-400" />
                   Event Date <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -385,8 +385,8 @@ export default function UpdateEvent({ event }) {
               </div>
 
               <div>
-                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                  <Clock size={16} className="text-emerald-400" />
+                <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                  <Clock size={16} className="text-emerald-600 dark:text-emerald-400" />
                   Event Time
                 </label>
                 <input
@@ -402,8 +402,8 @@ export default function UpdateEvent({ event }) {
 
             {/* Location */}
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                <MapPin size={16} className="text-emerald-400" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                <MapPin size={16} className="text-emerald-600 dark:text-emerald-400" />
                 Event Location <span className="text-red-400">*</span>
               </label>
               <input
@@ -422,8 +422,8 @@ export default function UpdateEvent({ event }) {
 
             {/* Description */}
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-200">
-                <FileText size={16} className="text-emerald-400" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground/80">
+                <FileText size={16} className="text-emerald-600 dark:text-emerald-400" />
                 Event Description <span className="text-red-400">*</span>
               </label>
               <textarea
@@ -460,14 +460,14 @@ export default function UpdateEvent({ event }) {
                 type="button"
                 onClick={cancelEdit}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 text-sm font-semibold text-gray-300 transition hover:border-white/30 hover:text-white disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold text-muted-foreground transition hover:border-foreground/30 hover:text-foreground disabled:opacity-60"
               >
                 <X size={18} />
                 Cancel
               </button>
             </div>
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Fields marked with * are required. This updates the shared event
               for everyone.
             </p>

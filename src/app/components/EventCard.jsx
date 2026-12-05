@@ -52,13 +52,13 @@ const EventCard = ({ event }) => {
 
     return (
         <article
-            className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/4.5 hover:shadow-xl hover:shadow-emerald-950/30 ${
+            className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-2 hover:border-emerald-400/30 hover:bg-emerald-400/4.5 hover:shadow-xl hover:shadow-emerald-500/10 ${
                 isPast ? "opacity-60" : ""
             }`}
         >
 
             {/* Event Thumbnail */}
-            <div className="relative aspect-16/10 overflow-hidden bg-emerald-950/40">
+            <div className="relative aspect-16/10 overflow-hidden bg-muted">
 
                 {hasImage ? (
                     <Image
@@ -72,7 +72,7 @@ const EventCard = ({ event }) => {
                     <div className="flex h-full items-center justify-center bg-linear-to-br from-emerald-500/20 to-teal-500/10">
                         <CalendarDays
                             size={46}
-                            className="text-emerald-300"
+                            className="text-emerald-600 dark:text-emerald-300"
                         />
                     </div>
                 )}
@@ -111,36 +111,36 @@ const EventCard = ({ event }) => {
             <div className="flex flex-1 flex-col p-5 sm:p-6">
 
                 {/* Title */}
-                <h3 className="line-clamp-2 text-lg font-bold leading-snug text-white transition-colors group-hover:text-emerald-300">
+                <h3 className="line-clamp-2 text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-300">
                     {event.title || "Untitled Event"}
                 </h3>
 
                 {/* Event Information */}
                 <div className="mt-4 space-y-3">
 
-                    <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                    <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                         <MapPin
                             size={16}
-                            className="shrink-0 text-emerald-400"
+                            className="shrink-0 text-emerald-600 dark:text-emerald-400"
                         />
                         <span className="line-clamp-1">
                             {location}
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                    <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                         <CalendarDays
                             size={16}
-                            className="shrink-0 text-emerald-400"
+                            className="shrink-0 text-emerald-600 dark:text-emerald-400"
                         />
                         <span>{fullDate}</span>
                     </div>
 
                     {event.time && (
-                        <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                        <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                             <Clock
                                 size={16}
-                                className="shrink-0 text-emerald-400"
+                                className="shrink-0 text-emerald-600 dark:text-emerald-400"
                             />
                             <span>{event.time}</span>
                         </div>
@@ -148,10 +148,10 @@ const EventCard = ({ event }) => {
 
                     {/* The create form posts `needVolunteers`; accept the old alias too */}
                     {(event.needVolunteers ?? event.volunteersNeeded) && (
-                        <div className="flex items-center gap-2.5 text-sm text-gray-400">
+                        <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                             <Users
                                 size={16}
-                                className="shrink-0 text-emerald-400"
+                                className="shrink-0 text-emerald-600 dark:text-emerald-400"
                             />
                             <span>
                                 {event.needVolunteers ?? event.volunteersNeeded}{" "}
@@ -162,15 +162,15 @@ const EventCard = ({ event }) => {
                 </div>
 
                 {/* Description */}
-                <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-gray-400">
+                <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-muted-foreground">
                     {event.description || "Join this initiative and become part of a positive change in your community."}
                 </p>
 
                 {/* Footer */}
-                <div className="mt-5 border-t border-white/10 pt-4">
+                <div className="mt-5 border-t border-border pt-4">
                     <Link
                         href={eventId ? `/events/${eventId}` : "/events"}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-400 transition-all duration-300 hover:bg-emerald-500 hover:text-white"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-600 dark:text-emerald-400 transition-all duration-300 hover:bg-emerald-500 hover:text-white"
                     >
                         View Event
                         <ArrowRight

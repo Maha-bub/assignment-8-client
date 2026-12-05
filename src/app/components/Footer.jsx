@@ -58,7 +58,7 @@ const Footer = () => {
     ];
 
     return (
-        <footer className="relative overflow-hidden border-t border-emerald-400/10 bg-[#071a16] text-white">
+        <footer className="relative overflow-hidden border-t border-emerald-400/10 bg-background text-foreground">
 
             {/* Background Decorations */}
             <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
@@ -67,21 +67,21 @@ const Footer = () => {
             <div className="relative mx-auto max-w-7xl px-5 pb-8 pt-16 sm:px-8 lg:px-10">
 
                 {/* Footer Top Heading */}
-                <div className="mb-14 flex flex-col justify-between gap-6 border-b border-white/10 pb-10 md:flex-row md:items-center">
+                <div className="mb-14 flex flex-col justify-between gap-6 border-b border-border pb-10 md:flex-row md:items-center">
                     <div>
-                        <div className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-emerald-400">
+                        <div className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                             <Sparkles size={16} />
                             Together We Can
                         </div>
 
                         <h2 className="max-w-2xl text-2xl font-bold leading-tight sm:text-3xl">
                             Small Actions,
-                            <span className="text-emerald-400">
+                            <span className="text-emerald-600 dark:text-emerald-400">
                                 {" "}Big Changes.
                             </span>
                         </h2>
 
-                        <p className="mt-3 max-w-xl text-sm leading-7 text-gray-400">
+                        <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
                             Join hands with our community and become a part
                             of positive social change.
                         </p>
@@ -107,18 +107,18 @@ const Footer = () => {
 
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-3 text-white"
+                            className="inline-flex items-center gap-3 text-foreground"
                         >
                             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
                                 <Heart size={25} fill="currentColor" />
                             </div>
 
                             <span className="text-xl font-bold tracking-tight">
-                                Social<span className="text-emerald-400">Connect</span>
+                                Social<span className="text-emerald-600 dark:text-emerald-400">Connect</span>
                             </span>
                         </Link>
 
-                        <p className="max-w-xs text-sm leading-7 text-gray-400">
+                        <p className="max-w-xs text-sm leading-7 text-muted-foreground">
                             Connecting people through meaningful events,
                             volunteer opportunities, and community initiatives.
                             Together, let&apos;s create a positive impact on society.
@@ -132,7 +132,7 @@ const Footer = () => {
                                     href={href}
                                     aria-label={label}
                                     isExternal
-                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/15 bg-white/5 text-gray-300 transition duration-300 hover:border-emerald-400/50 hover:bg-emerald-400/10 hover:text-emerald-300"
+                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/15 bg-muted text-muted-foreground transition duration-300 hover:border-emerald-400/50 hover:bg-emerald-400/10 hover:text-emerald-700 dark:hover:text-emerald-300"
                                 >
                                     <Icon size={17} />
                                 </Link>
@@ -142,7 +142,7 @@ const Footer = () => {
 
                     {/* Column 2: Quick Links */}
                     <div>
-                        <h3 className="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+                        <h3 className="mb-6 flex items-center gap-2 text-lg font-semibold text-foreground">
                             <span className="h-5 w-1 rounded-full bg-emerald-400" />
                             Quick Links
                         </h3>
@@ -152,7 +152,7 @@ const Footer = () => {
                                 <li key={link.name}>
                                     <Link
                                         href={link.href}
-                                        className="text-gray-400 transition duration-300 hover:translate-x-1 hover:text-emerald-300"
+                                        className="text-muted-foreground transition duration-300 hover:translate-x-1 hover:text-emerald-700 dark:hover:text-emerald-300"
                                     >
                                         {link.name}
                                     </Link>
@@ -163,7 +163,7 @@ const Footer = () => {
 
                     {/* Column 3: Get Involved */}
                     <div>
-                        <h3 className="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+                        <h3 className="mb-6 flex items-center gap-2 text-lg font-semibold text-foreground">
                             <span className="h-5 w-1 rounded-full bg-emerald-400" />
                             Get Involved
                         </h3>
@@ -173,7 +173,7 @@ const Footer = () => {
                                 <li key={link.name}>
                                     <Link
                                         href={link.href}
-                                        className="text-gray-400 transition duration-300 hover:translate-x-1 hover:text-emerald-300"
+                                        className="text-muted-foreground transition duration-300 hover:translate-x-1 hover:text-emerald-700 dark:hover:text-emerald-300"
                                     >
                                         {link.name}
                                     </Link>
@@ -184,17 +184,17 @@ const Footer = () => {
 
                     {/* Column 4: Contact */}
                     <div>
-                        <h3 className="mb-6 flex items-center gap-2 text-lg font-semibold text-white">
+                        <h3 className="mb-6 flex items-center gap-2 text-lg font-semibold text-foreground">
                             <span className="h-5 w-1 rounded-full bg-emerald-400" />
                             Contact Us
                         </h3>
 
-                        <div className="space-y-5 text-sm text-gray-400">
+                        <div className="space-y-5 text-sm text-muted-foreground">
 
                             <div className="flex items-start gap-3">
                                 <MapPin
                                     size={19}
-                                    className="mt-1 shrink-0 text-emerald-400"
+                                    className="mt-1 shrink-0 text-emerald-600 dark:text-emerald-400"
                                 />
                                 <p className="leading-6">
                                     Bangladesh
@@ -206,11 +206,11 @@ const Footer = () => {
                             <div className="flex items-center gap-3">
                                 <Mail
                                     size={19}
-                                    className="shrink-0 text-emerald-400"
+                                    className="shrink-0 text-emerald-600 dark:text-emerald-400"
                                 />
                                 <Link
                                     href="mailto:hello@socialconnect.com"
-                                    className="text-gray-400 transition hover:text-emerald-300"
+                                    className="text-muted-foreground transition hover:text-emerald-700 dark:hover:text-emerald-300"
                                 >
                                     hello@socialconnect.com
                                 </Link>
@@ -219,11 +219,11 @@ const Footer = () => {
                             <div className="flex items-center gap-3">
                                 <Phone
                                     size={19}
-                                    className="shrink-0 text-emerald-400"
+                                    className="shrink-0 text-emerald-600 dark:text-emerald-400"
                                 />
                                 <Link
                                     href="tel:+8801700000000"
-                                    className="text-gray-400 transition hover:text-emerald-300"
+                                    className="text-muted-foreground transition hover:text-emerald-700 dark:hover:text-emerald-300"
                                 >
                                     +880 1700-000000
                                 </Link>
@@ -231,27 +231,27 @@ const Footer = () => {
 
                             {/* Event Categories */}
                             <div className="pt-2">
-                                <p className="mb-3 font-medium text-white">
+                                <p className="mb-3 font-medium text-foreground">
                                     Our Focus Areas
                                 </p>
 
                                 <div className="flex flex-wrap gap-2">
-                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-300">
+                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-300">
                                         <Droplets size={13} />
                                         Blood
                                     </span>
 
-                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-300">
+                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-300">
                                         <TreePine size={13} />
                                         Nature
                                     </span>
 
-                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-300">
+                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-300">
                                         <Utensils size={13} />
                                         Food
                                     </span>
 
-                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-300">
+                                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-300">
                                         <Users size={13} />
                                         Community
                                     </span>
@@ -263,33 +263,33 @@ const Footer = () => {
                 </div>
 
                 {/* Bottom Footer */}
-                <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-left">
+                <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border pt-7 text-center sm:flex-row sm:text-left">
 
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                         © 2026 SocialConnect. All rights reserved.
                     </p>
 
-                    <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-gray-500">
+                    <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-muted-foreground">
                         <Link
                             href="/privacy-policy"
-                            className="transition hover:text-emerald-300"
+                            className="transition hover:text-emerald-700 dark:hover:text-emerald-300"
                         >
                             Privacy Policy
                         </Link>
 
                         <Link
                             href="/terms"
-                            className="transition hover:text-emerald-300"
+                            className="transition hover:text-emerald-700 dark:hover:text-emerald-300"
                         >
                             Terms & Conditions
                         </Link>
                     </div>
 
-                    <p className="flex items-center gap-2 text-sm text-gray-500">
+                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
                         Made with
                         <Heart
                             size={15}
-                            className="text-emerald-400"
+                            className="text-emerald-600 dark:text-emerald-400"
                             fill="currentColor"
                         />
                         for humanity

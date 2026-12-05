@@ -117,7 +117,7 @@ export default function UserMenu() {
         aria-expanded={menuOpen}
         aria-label="Open profile menu"
         title={displayName}
-        className="group flex items-center gap-2 rounded-full border border-gray-200 bg-white p-1 pr-3 transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-emerald-500/10"
+        className="group flex items-center gap-2 rounded-full border border-border bg-card p-1 pr-3 transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
       >
         {/* Avatar */}
         {user.image ? (
@@ -141,7 +141,7 @@ export default function UserMenu() {
 
         <ChevronDown
           size={15}
-          className={`text-gray-500 transition-transform duration-300 ${menuOpen ? "rotate-180" : ""
+          className={`text-muted-foreground transition-transform duration-300 ${menuOpen ? "rotate-180" : ""
             }`}
         />
       </button>
@@ -157,10 +157,10 @@ export default function UserMenu() {
             onClick={() => setMenuOpen(false)}
           />
 
-          <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 shadow-xl shadow-gray-900/10 dark:border-gray-700 dark:bg-[#10251f]">
+          <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-xl shadow-black/10">
 
             {/* User Information */}
-            <div className="border-b border-gray-100 px-3 py-3 dark:border-gray-700">
+            <div className="border-b border-border px-3 py-3">
               <div className="flex items-center gap-3">
 
                 {user.image ? (
@@ -178,11 +178,11 @@ export default function UserMenu() {
                 )}
 
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+                  <p className="truncate text-sm font-semibold text-foreground">
                     {displayName}
                   </p>
 
-                  <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                  <p className="truncate text-xs text-muted-foreground">
                     {user.email}
                   </p>
                 </div>
@@ -200,7 +200,7 @@ export default function UserMenu() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all hover:bg-emerald-50 hover:text-emerald-700 dark:text-gray-300 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground/80 transition-all hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
                   >
                     <Icon size={18} strokeWidth={1.8} />
                     {item.label}
@@ -210,7 +210,7 @@ export default function UserMenu() {
             </div>
 
             {/* Logout */}
-            <div className="border-t border-gray-100 pt-2 dark:border-gray-700">
+            <div className="border-t border-border pt-2">
               <button
                 type="button"
                 onClick={handleSignOut}

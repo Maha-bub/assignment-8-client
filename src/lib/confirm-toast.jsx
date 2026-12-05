@@ -29,11 +29,11 @@ export default function confirmAction({
         <div
           role="alertdialog"
           aria-label={title}
-          className="w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-rose-400/25 bg-[#0b201a] p-5 text-left shadow-2xl shadow-black/40"
+          className="w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-rose-400/25 bg-card p-5 text-left shadow-2xl shadow-black/40"
         >
-          <p className="text-sm font-semibold text-white">{title}</p>
+          <p className="text-sm font-semibold text-foreground">{title}</p>
           {description && (
-            <p className="mt-1.5 text-xs leading-5 text-gray-400">
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
               {description}
             </p>
           )}
@@ -41,7 +41,7 @@ export default function confirmAction({
             <button
               type="button"
               onClick={() => finish(false)}
-              className="rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-gray-300 transition hover:border-white/30 hover:text-white"
+              className="rounded-lg border border-border px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:border-foreground/30 hover:text-foreground"
             >
               {cancelLabel}
             </button>
